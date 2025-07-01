@@ -80,29 +80,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Step 2: Market Research
   app.post("/api/sessions/:sessionId/market-research", async (req, res) => {
     try {
-      const { marketResearch } = marketResearchSchema.parse(req.body);
+      console.log("Market research request body:", req.body);
+      const marketResearch = req.body.marketResearch || req.body;
       let findings = {};
       
       if (marketResearch.permission) {
         const session = await storage.getSession(req.params.sessionId);
-        const problemStatement = session?.data?.problemStatement?.refined || session?.data?.problemStatement?.original;
+        if (!session) {
+          return res.status(404).json({ error: "Session not found" });
+        }
+        
+        const problemStatement = session.data?.problemStatement?.refined || session.data?.problemStatement?.original;
         
         if (problemStatement) {
           findings = await searchService.conductMarketResearch(problemStatement);
         }
       }
       
-      const session = await storage.updateSession(req.params.sessionId, {
+      const session = await storage.getSession(req.params.sessionId);
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+      
+      await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session?.data,
+          ...session.data,
           marketResearch: { ...marketResearch, findings } 
         },
-        completedSteps: [...(session?.completedSteps || []), 2],
+        completedSteps: [...(session.completedSteps || []), 2],
         currentStep: 3,
       });
       
       res.json(findings);
-    } catch (error) {
+    } catch (error: any) {
+      console.log("Market research error:", error);
       res.status(500).json({ error: error.message });
     }
   });

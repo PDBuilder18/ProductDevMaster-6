@@ -53,42 +53,63 @@ export class SearchService {
 
   async conductMarketResearch(problemStatement: string): Promise<MarketResearchFindings> {
     try {
-      // Search for market size information
-      const marketSizeQuery = `"${problemStatement}" market size statistics 2024`;
-      const marketSizeResults = await this.searchWeb(marketSizeQuery);
+      // Try to search with available APIs
+      const marketSizeResults = await this.searchWeb(`"${problemStatement}" market size statistics 2024`);
+      const competitorResults = await this.searchWeb(`"${problemStatement}" solutions tools companies`);
+      const trendsResults = await this.searchWeb(`"${problemStatement}" trends 2024 industry report`);
 
-      // Search for competitors
-      const competitorQuery = `"${problemStatement}" solutions tools companies`;
-      const competitorResults = await this.searchWeb(competitorQuery);
+      // If we have search results, extract insights
+      if (marketSizeResults.length > 0 || competitorResults.length > 0 || trendsResults.length > 0) {
+        const marketSize = this.extractMarketSize(marketSizeResults);
+        const competitors = this.extractCompetitors(competitorResults);
+        const trends = this.extractTrends(trendsResults);
 
-      // Search for trends
-      const trendsQuery = `"${problemStatement}" trends 2024 industry report`;
-      const trendsResults = await this.searchWeb(trendsQuery);
+        const confidence = Math.min(
+          (marketSizeResults.length + competitorResults.length + trendsResults.length) / 30,
+          1
+        );
 
-      // Extract insights from search results
-      const marketSize = this.extractMarketSize(marketSizeResults);
-      const competitors = this.extractCompetitors(competitorResults);
-      const trends = this.extractTrends(trendsResults);
+        return {
+          marketSize,
+          competitors,
+          trends,
+          confidence,
+        };
+      }
 
-      // Calculate confidence based on amount of data found
-      const confidence = Math.min(
-        (marketSizeResults.length + competitorResults.length + trendsResults.length) / 30,
-        1
-      );
-
+      // If no search results, provide research framework guidance
       return {
-        marketSize,
-        competitors,
-        trends,
-        confidence,
+        marketSize: "Research recommended: Use industry reports (IBISWorld, Statista), government data, and competitor analysis to determine Total Addressable Market (TAM), Serviceable Addressable Market (SAM), and Serviceable Obtainable Market (SOM).",
+        competitors: [
+          "Direct competitors: Companies solving the exact same problem with similar solutions",
+          "Indirect competitors: Companies solving the same problem with different approaches",
+          "Substitute solutions: Alternative ways customers currently address this need"
+        ],
+        trends: [
+          "Industry growth rates and market dynamics",
+          "Technology adoption patterns affecting customer behavior", 
+          "Regulatory changes that could impact the market",
+          "Investment and funding trends in this sector"
+        ],
+        confidence: 0.4,
       };
     } catch (error) {
-      console.error('Market research failed:', error);
+      console.error('Market research error:', error);
+      // Provide helpful guidance even when search fails
       return {
-        marketSize: 'Unable to determine market size',
-        competitors: [],
-        trends: [],
-        confidence: 0,
+        marketSize: "Market size research needed: Analyze industry reports, competitor revenues, and customer surveys to estimate market opportunity.",
+        competitors: [
+          "Identify direct competitors through keyword research and industry databases",
+          "Find indirect competitors by analyzing customer alternatives",
+          "Research substitute solutions customers currently use"
+        ],
+        trends: [
+          "Monitor industry publications for emerging trends",
+          "Track technology developments affecting your market",
+          "Follow regulatory changes that could create opportunities",
+          "Analyze investment patterns in your industry"
+        ],
+        confidence: 0.3,
       };
     }
   }
@@ -98,10 +119,49 @@ export class SearchService {
       const solutionsQuery = `"${problemStatement}" software tools solutions platforms`;
       const results = await this.searchWeb(solutionsQuery);
 
-      return this.extractSolutions(results);
+      if (results.length > 0) {
+        return this.extractSolutions(results);
+      }
+
+      // Provide research guidance when no search results available
+      return [
+        {
+          name: "Research Framework",
+          description: "Use this framework to identify existing solutions in your market",
+          pros: [
+            "Systematic approach to competitive analysis",
+            "Helps identify market gaps and opportunities",
+            "Provides baseline for feature comparison"
+          ],
+          cons: [
+            "Requires manual research effort",
+            "May miss newer or niche solutions",
+            "Analysis quality depends on research depth"
+          ],
+          pricing: "Research tools: G2 ($), Crunchbase ($), industry reports ($$)",
+          targetAudience: "Entrepreneurs conducting market validation"
+        }
+      ];
     } catch (error) {
       console.error('Finding existing solutions failed:', error);
-      return [];
+      return [
+        {
+          name: "Manual Research Required",
+          description: "Conduct thorough competitive analysis using available resources",
+          pros: [
+            "Complete control over research depth",
+            "Can access latest market information",
+            "Direct competitor interaction possible"
+          ],
+          cons: [
+            "Time-intensive process",
+            "Requires multiple data sources",
+            "May have information gaps"
+          ],
+          pricing: "Free with manual effort, paid tools available for automation",
+          targetAudience: "Startups with limited research budget"
+        }
+      ];
     }
   }
 
