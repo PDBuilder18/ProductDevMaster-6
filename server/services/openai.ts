@@ -1,0 +1,385 @@
+import OpenAI from "openai";
+import type { 
+  ProblemStatement, 
+  RootCause, 
+  ICP, 
+  UseCase, 
+  ProductRequirements,
+  Prioritization 
+} from "@shared/schema";
+
+// the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+const openai = new OpenAI({ 
+  apiKey: process.env.OPENAI_API_KEY || process.env.OPENAI_API_KEY_ENV_VAR || "default_key" 
+});
+
+interface ProblemAnalysis {
+  refined: string;
+  aiSuggestions: string[];
+}
+
+export class OpenAIService {
+  async analyzeProblemStatement(problemStatement: string): Promise<ProblemAnalysis> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a product development expert. Your task is to analyze problem statements and provide refined versions along with suggestions. 
+            
+            Respond with JSON in this format:
+            {
+              "refined": "A clear, specific problem statement",
+              "aiSuggestions": ["Alternative suggestion 1", "Alternative suggestion 2", "Alternative suggestion 3"]
+            }
+            
+            Guidelines:
+            - Make the refined statement more specific and actionable
+            - Identify the target audience clearly
+            - Focus on the core pain point
+            - Provide 2-3 alternative suggestions that are more targeted`
+          },
+          {
+            role: "user",
+            content: `Analyze this problem statement and provide a refined version with suggestions: "${problemStatement}"`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      
+      return {
+        refined: result.refined || problemStatement,
+        aiSuggestions: result.aiSuggestions || []
+      };
+    } catch (error) {
+      console.error('OpenAI problem analysis failed:', error);
+      return {
+        refined: problemStatement,
+        aiSuggestions: []
+      };
+    }
+  }
+
+  async conductRootCauseAnalysis(problemStatement: string): Promise<RootCause> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a business analyst expert in root cause analysis. Use the "5 Whys" technique to dig deep into the problem.
+            
+            Respond with JSON in this format:
+            {
+              "causes": [
+                {"level": 1, "question": "Why does this problem occur?", "answer": "Because..."},
+                {"level": 2, "question": "Why does that happen?", "answer": "Because..."},
+                ...
+              ],
+              "primaryCause": "The fundamental root cause identified"
+            }
+            
+            Guidelines:
+            - Ask "Why" questions iteratively (typically 3-5 levels)
+            - Each answer should lead to the next question
+            - Identify the primary root cause that addresses the fundamental issue
+            - Be specific and actionable in your analysis`
+          },
+          {
+            role: "user",
+            content: `Conduct a root cause analysis for this problem: "${problemStatement}"`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      
+      return {
+        causes: result.causes || [],
+        primaryCause: result.primaryCause || "Root cause analysis incomplete"
+      };
+    } catch (error) {
+      console.error('OpenAI root cause analysis failed:', error);
+      return {
+        causes: [],
+        primaryCause: "Failed to analyze root cause"
+      };
+    }
+  }
+
+  async analyzeGaps(solutions: any[], problemStatement: string): Promise<string[]> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a market analysis expert. Analyze existing solutions and identify gaps and opportunities.
+            
+            Respond with JSON in this format:
+            {
+              "gaps": ["Gap 1 description", "Gap 2 description", "Gap 3 description"]
+            }
+            
+            Guidelines:
+            - Identify what existing solutions are missing
+            - Look for underserved market segments
+            - Find opportunities for improvement
+            - Focus on actionable gaps that could be addressed by a new product`
+          },
+          {
+            role: "user",
+            content: `Problem: "${problemStatement}"
+            
+            Existing solutions: ${JSON.stringify(solutions)}
+            
+            What gaps and opportunities exist in the market?`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      return result.gaps || [];
+    } catch (error) {
+      console.error('OpenAI gap analysis failed:', error);
+      return [];
+    }
+  }
+
+  async generateICP(problemStatement: string): Promise<ICP[]> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a customer research expert. Create detailed ideal customer profiles for the given problem.
+            
+            Respond with JSON in this format:
+            {
+              "profiles": [
+                {
+                  "name": "Customer Persona Name",
+                  "description": "Brief description of this customer",
+                  "demographics": {
+                    "age": "Age range",
+                    "jobRole": "Job title/role",
+                    "income": "Income range",
+                    "location": "Geographic location"
+                  },
+                  "psychographics": {
+                    "goals": ["Goal 1", "Goal 2", "Goal 3"],
+                    "frustrations": ["Frustration 1", "Frustration 2", "Frustration 3"],
+                    "values": ["Value 1", "Value 2", "Value 3"]
+                  }
+                }
+              ]
+            }
+            
+            Guidelines:
+            - Create 1-2 detailed customer profiles
+            - Make them specific and realistic
+            - Focus on customers who would benefit most from solving this problem
+            - Include both demographic and psychographic information`
+          },
+          {
+            role: "user",
+            content: `Create ideal customer profiles for this problem: "${problemStatement}"`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      return result.profiles || [];
+    } catch (error) {
+      console.error('OpenAI ICP generation failed:', error);
+      return [];
+    }
+  }
+
+  async generateUseCase(problemStatement: string, icp: ICP | undefined): Promise<UseCase> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a UX expert specializing in user journey mapping. Create a detailed use case scenario.
+            
+            Respond with JSON in this format:
+            {
+              "narrative": "A detailed story of how the customer uses the product",
+              "steps": [
+                {"step": 1, "action": "What the user does", "outcome": "What happens as a result"},
+                {"step": 2, "action": "Next action", "outcome": "Expected outcome"},
+                ...
+              ]
+            }
+            
+            Guidelines:
+            - Create a realistic day-in-the-life scenario
+            - Include 4-8 key steps in the journey
+            - Focus on the user's goals and motivations
+            - Make it specific and actionable
+            - Show clear value at each step`
+          },
+          {
+            role: "user",
+            content: `Problem: "${problemStatement}"
+            
+            Customer Profile: ${icp ? JSON.stringify(icp) : "General user"}
+            
+            Create a detailed use case for how this customer would solve their problem.`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      
+      return {
+        narrative: result.narrative || "Use case generation incomplete",
+        steps: result.steps || []
+      };
+    } catch (error) {
+      console.error('OpenAI use case generation failed:', error);
+      return {
+        narrative: "Failed to generate use case",
+        steps: []
+      };
+    }
+  }
+
+  async generateProductRequirements(useCase: UseCase | undefined, rootCause: RootCause | undefined): Promise<ProductRequirements> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a product manager expert. Convert use cases into detailed product requirements.
+            
+            Respond with JSON in this format:
+            {
+              "features": [
+                {
+                  "name": "Feature name",
+                  "description": "Detailed description of what this feature does",
+                  "priority": "must-have" | "should-have" | "could-have" | "wont-have"
+                }
+              ],
+              "functions": ["Core function 1", "Core function 2"],
+              "constraints": ["Technical constraint 1", "Business constraint 2"]
+            }
+            
+            Guidelines:
+            - Convert each use case step into relevant features
+            - Use MoSCoW prioritization (Must, Should, Could, Won't)
+            - Focus on MVP-essential features for "must-have"
+            - Include technical and business constraints
+            - Make features specific and measurable`
+          },
+          {
+            role: "user",
+            content: `Use Case: ${useCase ? JSON.stringify(useCase) : "Not available"}
+            
+            Root Cause: ${rootCause ? JSON.stringify(rootCause) : "Not available"}
+            
+            Generate detailed product requirements focusing on MVP features.`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      
+      return {
+        features: result.features || [],
+        functions: result.functions || [],
+        constraints: result.constraints || []
+      };
+    } catch (error) {
+      console.error('OpenAI requirements generation failed:', error);
+      return {
+        features: [],
+        functions: [],
+        constraints: []
+      };
+    }
+  }
+
+  async prioritizeFeatures(features: any[], method: "RICE" | "ICE" | "MoSCoW"): Promise<any[]> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a product prioritization expert. Analyze and score features using the ${method} method.
+            
+            ${method === "RICE" ? `
+            RICE Scoring:
+            - Reach: How many customers will benefit (1-10)
+            - Impact: How much will it impact each customer (1-10)
+            - Confidence: How confident are you in the estimates (0.1-1.0)
+            - Effort: How much effort to implement (1-10, lower is better)
+            - Score = (Reach × Impact × Confidence) / Effort
+            ` : method === "ICE" ? `
+            ICE Scoring:
+            - Impact: How much impact will this have (1-10)
+            - Confidence: How confident are you (1-10)
+            - Ease: How easy is it to implement (1-10)
+            - Score = (Impact + Confidence + Ease) / 3
+            ` : `
+            MoSCoW Prioritization:
+            - Must Have: Critical for MVP launch
+            - Should Have: Important but not critical
+            - Could Have: Nice to have if time permits
+            - Won't Have: Not for this version
+            `}
+            
+            Respond with JSON in this format:
+            {
+              "features": [
+                {
+                  "name": "Feature name",
+                  "description": "Feature description",
+                  "reach": 8, // for RICE
+                  "impact": 9, // for RICE/ICE
+                  "confidence": 0.8, // for RICE
+                  "effort": 5, // for RICE
+                  "ease": 7, // for ICE
+                  "score": 11.52, // calculated score
+                  "priority": "must-have" // for MoSCoW
+                }
+              ]
+            }`
+          },
+          {
+            role: "user",
+            content: `Prioritize these features using ${method} method:
+            
+            ${JSON.stringify(features)}
+            
+            Provide scores and rationale for each feature.`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      return result.features || features;
+    } catch (error) {
+      console.error('OpenAI feature prioritization failed:', error);
+      return features;
+    }
+  }
+}
+
+export const openaiService = new OpenAIService();

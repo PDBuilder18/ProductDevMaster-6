@@ -1,0 +1,72 @@
+import { sessions, feedback, type Session, type InsertSession, type InsertFeedback, type Feedback } from "@shared/schema";
+import { nanoid } from "nanoid";
+
+export interface IStorage {
+  // Session management
+  getSession(sessionId: string): Promise<Session | undefined>;
+  createSession(session: Omit<InsertSession, 'sessionId'>): Promise<Session>;
+  updateSession(sessionId: string, updates: Partial<Omit<Session, 'id' | 'sessionId' | 'createdAt'>>): Promise<Session>;
+  
+  // Feedback
+  createFeedback(feedback: InsertFeedback): Promise<Feedback>;
+}
+
+export class MemStorage implements IStorage {
+  private sessions: Map<string, Session>;
+  private feedbacks: Map<number, Feedback>;
+  private currentSessionId: number;
+  private currentFeedbackId: number;
+
+  constructor() {
+    this.sessions = new Map();
+    this.feedbacks = new Map();
+    this.currentSessionId = 1;
+    this.currentFeedbackId = 1;
+  }
+
+  async getSession(sessionId: string): Promise<Session | undefined> {
+    return this.sessions.get(sessionId);
+  }
+
+  async createSession(sessionData: Omit<InsertSession, 'sessionId'>): Promise<Session> {
+    const sessionId = nanoid();
+    const session: Session = {
+      id: this.currentSessionId++,
+      sessionId,
+      currentStep: sessionData.currentStep || 1,
+      completedSteps: sessionData.completedSteps || [],
+      data: sessionData.data || {},
+      createdAt: new Date(),
+      updatedAt: new Date(),
+    };
+    this.sessions.set(sessionId, session);
+    return session;
+  }
+
+  async updateSession(sessionId: string, updates: Partial<Omit<Session, 'id' | 'sessionId' | 'createdAt'>>): Promise<Session> {
+    const existing = this.sessions.get(sessionId);
+    if (!existing) {
+      throw new Error('Session not found');
+    }
+
+    const updated: Session = {
+      ...existing,
+      ...updates,
+      updatedAt: new Date(),
+    };
+    this.sessions.set(sessionId, updated);
+    return updated;
+  }
+
+  async createFeedback(feedbackData: InsertFeedback): Promise<Feedback> {
+    const feedback: Feedback = {
+      id: this.currentFeedbackId++,
+      ...feedbackData,
+      createdAt: new Date(),
+    };
+    this.feedbacks.set(feedback.id, feedback);
+    return feedback;
+  }
+}
+
+export const storage = new MemStorage();
