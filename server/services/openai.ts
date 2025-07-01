@@ -210,24 +210,33 @@ export class OpenAIService {
         messages: [
           {
             role: "system",
-            content: `You are a UX expert specializing in user journey mapping. Create a detailed use case scenario.
+            content: `You are a UX expert specializing in detailed user journey mapping and comprehensive use case development. Create an extremely detailed, realistic use case scenario that tells a complete story.
             
             Respond with JSON in this format:
             {
-              "narrative": "A detailed story of how the customer uses the product",
+              "narrative": "A comprehensive, detailed story (300-500 words) that includes: specific context, user background, emotional state, environment, time constraints, business impact, and detailed interaction flow. Include specific names, times, locations, and realistic details.",
               "steps": [
-                {"step": 1, "action": "What the user does", "outcome": "What happens as a result"},
-                {"step": 2, "action": "Next action", "outcome": "Expected outcome"},
+                {
+                  "step": 1, 
+                  "action": "Detailed description of exactly what the user does, including specific UI interactions, data they input, decisions they make",
+                  "outcome": "Specific results, system responses, emotional reactions, business benefits, time saved, problems solved"
+                },
+                {"step": 2, "action": "Next detailed action...", "outcome": "Specific outcome..."},
                 ...
               ]
             }
             
-            Guidelines:
-            - Create a realistic day-in-the-life scenario
-            - Include 4-8 key steps in the journey
-            - Focus on the user's goals and motivations
-            - Make it specific and actionable
-            - Show clear value at each step`
+            Enhanced Guidelines:
+            - Create a realistic day-in-the-life scenario with specific context (time, place, situation)
+            - Include 8-12 detailed steps in the journey (more comprehensive than basic use cases)
+            - Add emotional elements: frustrations, relief, satisfaction
+            - Include specific business metrics: time saved, revenue impact, efficiency gains
+            - Show pain points and how the solution addresses them
+            - Add realistic interruptions, edge cases, and human behavior
+            - Include collaboration with other team members or systems
+            - Specify exact data types, numbers, and realistic business scenarios
+            - Make each step actionable with clear inputs and outputs
+            - Show progressive value building throughout the journey`
           },
           {
             role: "user",
@@ -235,7 +244,25 @@ export class OpenAIService {
             
             Customer Profile: ${icp ? JSON.stringify(icp) : "General user"}
             
-            Create a detailed use case for how this customer would solve their problem.`
+            Create an extremely detailed, comprehensive use case that tells a complete story. I need:
+            
+            1. A rich narrative (300-500 words) with specific context:
+               - Exact time/location/situation
+               - User's emotional state and business pressures
+               - Realistic background details and constraints
+               - Specific business goals and metrics they care about
+            
+            2. Detailed step-by-step journey (8-12 steps) including:
+               - Exact actions and UI interactions
+               - Specific data they input or review
+               - System responses and feedback
+               - Emotional reactions at each step
+               - Time saved or business value gained
+               - Any obstacles or interruptions
+               - Collaboration with team members
+               - Integration with existing tools/processes
+            
+            Make this as realistic and specific as possible - include actual numbers, times, names, and business scenarios.`
           }
         ],
         response_format: { type: "json_object" },
