@@ -76,8 +76,17 @@ export class SearchService {
           confidence,
         };
       }
+    } catch (searchError) {
+      console.log("Search API failed, using AI-powered market research:", searchError);
+    }
 
-      // If no search results, provide research framework guidance
+    // Use AI-powered detailed market research when search APIs are not available
+    try {
+      const { openaiService } = await import('./openai.js');
+      console.log("Using AI-powered detailed market research");
+      return await openaiService.conductDetailedMarketResearch(problemStatement);
+    } catch (error) {
+      console.log("AI market research failed, providing research framework:", error);
       return {
         marketSize: "Research recommended: Use industry reports (IBISWorld, Statista), government data, and competitor analysis to determine Total Addressable Market (TAM), Serviceable Addressable Market (SAM), and Serviceable Obtainable Market (SOM).",
         competitors: [
@@ -92,24 +101,6 @@ export class SearchService {
           "Investment and funding trends in this sector"
         ],
         confidence: 0.4,
-      };
-    } catch (error) {
-      console.error('Market research error:', error);
-      // Provide helpful guidance even when search fails
-      return {
-        marketSize: "Market size research needed: Analyze industry reports, competitor revenues, and customer surveys to estimate market opportunity.",
-        competitors: [
-          "Identify direct competitors through keyword research and industry databases",
-          "Find indirect competitors by analyzing customer alternatives",
-          "Research substitute solutions customers currently use"
-        ],
-        trends: [
-          "Monitor industry publications for emerging trends",
-          "Track technology developments affecting your market",
-          "Follow regulatory changes that could create opportunities",
-          "Analyze investment patterns in your industry"
-        ],
-        confidence: 0.3,
       };
     }
   }
