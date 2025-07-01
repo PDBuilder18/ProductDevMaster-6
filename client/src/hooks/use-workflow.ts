@@ -27,6 +27,7 @@ export function useWorkflow() {
   const createSessionMutation = useMutation({
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/sessions", {
+        sessionId,
         currentStep: 1,
         completedSteps: [],
         data: {},

@@ -22,10 +22,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Session management
   app.post("/api/sessions", async (req, res) => {
     try {
+      console.log("Creating session with data:", req.body);
       const sessionData = insertSessionSchema.parse(req.body);
       const session = await storage.createSession(sessionData);
       res.json(session);
-    } catch (error) {
+    } catch (error: any) {
+      console.log("Session creation error:", error);
       res.status(400).json({ error: error.message });
     }
   });
@@ -55,17 +57,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Step 1: Problem Statement
   app.post("/api/sessions/:sessionId/problem-analysis", async (req, res) => {
     try {
-      const { problem } = problemStatementSchema.parse(req.body);
+      const { problem } = req.body;
       const analysis = await openaiService.analyzeProblemStatement(problem.original);
       
-      const session = await storage.updateSession(req.params.sessionId, {
-        data: { problemStatement: { ...problem, ...analysis } },
+      const session = await storage.getSession(req.params.sessionId);
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+      
+      await storage.updateSession(req.params.sessionId, {
+        data: { ...session.data, problemStatement: { ...problem, ...analysis } },
         completedSteps: [1],
         currentStep: 2,
       });
       
       res.json(analysis);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
