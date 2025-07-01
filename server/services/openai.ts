@@ -444,6 +444,66 @@ export class OpenAIService {
       };
     }
   }
+
+  async findExistingSolutions(problemStatement: string): Promise<any[]> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a market research expert specializing in competitive analysis. Provide detailed information about existing solutions for the given problem.
+            
+            Respond with JSON in this format:
+            {
+              "solutions": [
+                {
+                  "name": "Company/Product Name",
+                  "description": "Detailed description of their solution and approach",
+                  "pros": ["Strength 1", "Strength 2", "Strength 3"],
+                  "cons": ["Weakness 1", "Weakness 2", "Weakness 3"],
+                  "pricing": "Pricing model and typical costs",
+                  "targetAudience": "Who they serve"
+                }
+              ]
+            }
+            
+            Focus on real companies and specific solutions rather than generic categories.`
+          },
+          {
+            role: "user",
+            content: `Find existing solutions for this problem: "${problemStatement}"
+            
+            I need specific company names, their exact solutions, detailed pros and cons, pricing information, and target audiences.`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      return result.solutions || [];
+    } catch (error) {
+      console.error('OpenAI existing solutions research failed:', error);
+      return [
+        {
+          name: "Research Framework",
+          description: "Use this framework to identify existing solutions in your market",
+          pros: [
+            "Systematic approach to competitive analysis",
+            "Helps identify market gaps and opportunities",
+            "Provides baseline for feature comparison"
+          ],
+          cons: [
+            "Requires manual research effort",
+            "May miss newer or niche solutions",
+            "Analysis quality depends on research depth"
+          ],
+          pricing: "Research tools: G2 ($), Crunchbase ($), industry reports ($$)",
+          targetAudience: "Entrepreneurs conducting market validation"
+        }
+      ];
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();
