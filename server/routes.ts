@@ -81,10 +81,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sessions/:sessionId/market-research", async (req, res) => {
     try {
       console.log("Market research request body:", req.body);
-      const marketResearch = req.body.marketResearch || req.body;
+      const { marketResearch } = req.body;
       let findings = {};
       
-      if (marketResearch.permission) {
+      if (marketResearch?.permission) {
         const session = await storage.getSession(req.params.sessionId);
         if (!session) {
           return res.status(404).json({ error: "Session not found" });
@@ -94,6 +94,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (problemStatement) {
           findings = await searchService.conductMarketResearch(problemStatement);
+        } else {
+          // Provide guidance when no problem statement exists
+          findings = {
+            marketSize: "Complete step 1 (Problem Analysis) first to enable market research based on your problem statement.",
+            competitors: ["Problem statement required for competitor analysis"],
+            trends: ["Problem statement required for trend analysis"],
+            confidence: 0,
+          };
         }
       }
       
