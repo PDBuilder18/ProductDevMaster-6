@@ -4,7 +4,7 @@ import { nanoid } from "nanoid";
 export interface IStorage {
   // Session management
   getSession(sessionId: string): Promise<Session | undefined>;
-  createSession(session: Omit<InsertSession, 'sessionId'>): Promise<Session>;
+  createSession(session: InsertSession): Promise<Session>;
   updateSession(sessionId: string, updates: Partial<Omit<Session, 'id' | 'sessionId' | 'createdAt'>>): Promise<Session>;
   
   // Feedback
@@ -28,18 +28,17 @@ export class MemStorage implements IStorage {
     return this.sessions.get(sessionId);
   }
 
-  async createSession(sessionData: Omit<InsertSession, 'sessionId'>): Promise<Session> {
-    const sessionId = nanoid();
+  async createSession(sessionData: InsertSession): Promise<Session> {
     const session: Session = {
       id: this.currentSessionId++,
-      sessionId,
+      sessionId: sessionData.sessionId,
       currentStep: sessionData.currentStep || 1,
       completedSteps: sessionData.completedSteps || [],
       data: sessionData.data || {},
       createdAt: new Date(),
       updatedAt: new Date(),
     };
-    this.sessions.set(sessionId, session);
+    this.sessions.set(sessionData.sessionId, session);
     return session;
   }
 
