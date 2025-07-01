@@ -380,6 +380,70 @@ export class OpenAIService {
       return features;
     }
   }
+
+  async conductDetailedMarketResearch(problemStatement: string): Promise<any> {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a market research expert with deep knowledge of companies, market sizes, and industry trends. Provide specific, detailed market analysis with real company names and precise data.
+            
+            Respond with JSON in this format:
+            {
+              "marketSize": "Detailed market size with specific numbers, growth rates, and TAM/SAM/SOM breakdown",
+              "competitors": [
+                "Company Name 1: Their specific solution, pricing model, pros (strength 1, strength 2), cons (weakness 1, weakness 2)",
+                "Company Name 2: Their approach, market position, pros (what they do well), cons (their limitations)",
+                "Company Name 3: Their unique value proposition, target market, pros and cons"
+              ],
+              "trends": [
+                "Specific trend 1: Growth rate, market impact, timeline",
+                "Specific trend 2: Technology adoption, customer behavior change",
+                "Specific trend 3: Regulatory/economic factors, future implications"
+              ],
+              "confidence": 0.8
+            }
+            
+            Focus on providing specific company names, actual market numbers, and detailed competitive analysis rather than generic categories.`
+          },
+          {
+            role: "user",
+            content: `Conduct comprehensive market research for this problem: "${problemStatement}"
+            
+            I need specific companies that are solving this problem, their exact solutions, their pros and cons, market size with numbers, and current trends with data.`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      return {
+        marketSize: result.marketSize || "Market size analysis not available",
+        competitors: result.competitors || [],
+        trends: result.trends || [],
+        confidence: result.confidence || 0.7
+      };
+    } catch (error) {
+      console.error('OpenAI detailed market research failed:', error);
+      return {
+        marketSize: "Research recommended: Use industry reports (IBISWorld, Statista), government data, and competitor analysis to determine Total Addressable Market (TAM), Serviceable Addressable Market (SAM), and Serviceable Obtainable Market (SOM).",
+        competitors: [
+          "Direct competitors: Companies solving the exact same problem with similar solutions",
+          "Indirect competitors: Companies solving the same problem with different approaches",
+          "Substitute solutions: Alternative ways customers currently address this need"
+        ],
+        trends: [
+          "Industry growth rates and market dynamics",
+          "Technology adoption patterns affecting customer behavior",
+          "Regulatory changes that could impact the market",
+          "Investment and funding trends in this sector"
+        ],
+        confidence: 0.4
+      };
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();

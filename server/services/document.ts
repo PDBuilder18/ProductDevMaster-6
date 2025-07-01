@@ -22,7 +22,8 @@ export class DocumentService {
   }
 
   private async generatePDF(data: WorkflowData): Promise<DocumentResult> {
-    const PDFDocument = require('pdfkit');
+    const PDFKit = await import('pdfkit');
+    const PDFDocument = PDFKit.default;
     const doc = new PDFDocument();
     
     const filename = `mvp-configuration-${Date.now()}.pdf`;
@@ -111,7 +112,8 @@ export class DocumentService {
   }
 
   private async generateDOCX(data: WorkflowData): Promise<DocumentResult> {
-    const { Document, Packer, Paragraph, TextRun, HeadingLevel } = require('docx');
+    const docx = await import('docx');
+    const { Document, Packer, Paragraph, TextRun, HeadingLevel } = docx;
 
     const doc = new Document({
       sections: [{
