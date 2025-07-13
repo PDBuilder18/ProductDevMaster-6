@@ -28,7 +28,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
 
   // Get session data
   const { data: session, isLoading: sessionLoading } = useQuery({
-    queryKey: ["/api/sessions", sessionId],
+    queryKey: [`/api/sessions/${sessionId}`],
     enabled: !!sessionId,
   });
 
@@ -45,7 +45,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
       return response.json();
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/sessions", sessionId] });
+      queryClient.invalidateQueries({ queryKey: [`/api/sessions/${sessionId}`] });
       setMessage("");
     },
   });
