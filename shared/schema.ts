@@ -2,12 +2,13 @@ import { pgTable, text, serial, integer, boolean, jsonb, timestamp } from "drizz
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
-// User sessions for workflow progress
+// User sessions for knowledge graph progress
 export const sessions = pgTable("sessions", {
   id: serial("id").primaryKey(),
   sessionId: text("session_id").notNull().unique(),
-  currentStep: integer("current_step").notNull().default(1),
-  completedSteps: integer("completed_steps").array().notNull().default([]),
+  currentStage: text("current_stage").notNull().default("problem-discovery"),
+  completedStages: text("completed_stages").array().notNull().default([]),
+  conversationHistory: jsonb("conversation_history").array().notNull().default([]),
   data: jsonb("data").notNull().default({}),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
@@ -21,6 +22,39 @@ export const feedback = pgTable("feedback", {
   helpfulness: integer("helpfulness").notNull(),
   improvements: text("improvements"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
+});
+
+// Knowledge graph stages
+export const knowledgeGraphStages = [
+  "problem-discovery",
+  "customer-interviews", 
+  "icp-definition",
+  "use-case-definition",
+  "market-size-estimation",
+  "product-requirements",
+  "mvp-scope",
+  "prototype",
+  "user-testing",
+  "product-market-fit-check"
+] as const;
+
+export type KnowledgeGraphStage = typeof knowledgeGraphStages[number];
+
+// Conversation message schema
+export const conversationMessageSchema = z.object({
+  id: z.string(),
+  role: z.enum(["user", "assistant"]),
+  content: z.string(),
+  stage: z.enum(knowledgeGraphStages),
+  timestamp: z.number(),
+  metadata: z.record(z.any()).optional(),
+});
+
+// AI conversation schema
+export const aiConversationSchema = z.object({
+  message: z.string(),
+  stage: z.enum(knowledgeGraphStages).optional(),
+  action: z.enum(["continue", "move-to-next", "clarify", "provide-example"]).optional(),
 });
 
 // Workflow data types
@@ -146,3 +180,5 @@ export type ICP = z.infer<typeof icpSchema>;
 export type UseCase = z.infer<typeof useCaseSchema>;
 export type ProductRequirements = z.infer<typeof productRequirementsSchema>;
 export type Prioritization = z.infer<typeof prioritizationSchema>;
+export type ConversationMessage = z.infer<typeof conversationMessageSchema>;
+export type AiConversation = z.infer<typeof aiConversationSchema>;

@@ -32,8 +32,9 @@ export class MemStorage implements IStorage {
     const session: Session = {
       id: this.currentSessionId++,
       sessionId: sessionData.sessionId,
-      currentStep: sessionData.currentStep || 1,
-      completedSteps: sessionData.completedSteps || [],
+      currentStage: sessionData.currentStage || "problem-discovery",
+      completedStages: sessionData.completedStages || [],
+      conversationHistory: sessionData.conversationHistory || [],
       data: sessionData.data || {},
       createdAt: new Date(),
       updatedAt: new Date(),

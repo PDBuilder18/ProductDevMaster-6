@@ -17,6 +17,7 @@ import {
 import { openaiService } from "./services/openai";
 import { searchService } from "./services/search";
 import { documentService } from "./services/document";
+import { aiConversationService } from "./services/ai-conversation";
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session management
@@ -51,6 +52,92 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(session);
     } catch (error) {
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  // New AI Conversation API
+  app.post("/api/sessions/:sessionId/conversation", async (req, res) => {
+    try {
+      const { message } = req.body;
+      const session = await storage.getSession(req.params.sessionId);
+      
+      if (!session) {
+        return res.status(404).json({ error: "Session not found" });
+      }
+
+      // Generate AI response
+      const aiResponse = await aiConversationService.generateResponse(
+        message,
+        session.currentStage,
+        session.conversationHistory || [],
+        session.data
+      );
+
+      // Add user message and AI response to conversation history
+      const userMessage = {
+        id: Date.now().toString(),
+        role: "user" as const,
+        content: message,
+        stage: session.currentStage,
+        timestamp: Date.now()
+      };
+
+      const assistantMessage = {
+        id: (Date.now() + 1).toString(),
+        role: "assistant" as const,
+        content: aiResponse.response,
+        stage: session.currentStage,
+        timestamp: Date.now() + 1
+      };
+
+      const updatedConversationHistory = [
+        ...(session.conversationHistory || []),
+        userMessage,
+        assistantMessage
+      ];
+
+      // Update session with new conversation history and stage if needed
+      const updateData: any = {
+        conversationHistory: updatedConversationHistory
+      };
+
+      if (aiResponse.stageComplete && aiResponse.suggestedNextStage) {
+        updateData.currentStage = aiResponse.suggestedNextStage;
+        updateData.completedStages = [...(session.completedStages || []), session.currentStage];
+      }
+
+      await storage.updateSession(req.params.sessionId, updateData);
+
+      res.json({
+        response: aiResponse.response,
+        currentStage: aiResponse.suggestedNextStage || session.currentStage,
+        action: aiResponse.action,
+        stageComplete: aiResponse.stageComplete
+      });
+    } catch (error: any) {
+      console.error("Conversation error:", error);
+      res.status(500).json({ error: error.message });
+    }
+  });
+
+  // Get stage information
+  app.get("/api/stages/:stage", async (req, res) => {
+    try {
+      const stage = req.params.stage as any;
+      const stageInfo = aiConversationService.getStageOverview(stage);
+      res.json(stageInfo);
+    } catch (error: any) {
+      res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Get all stages
+  app.get("/api/stages", async (req, res) => {
+    try {
+      const allStages = aiConversationService.getAllStages();
+      res.json(allStages);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
     }
   });
 
