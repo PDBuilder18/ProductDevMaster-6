@@ -41,10 +41,8 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
   // Send message mutation
   const sendMessageMutation = useMutation({
     mutationFn: async (messageContent: string) => {
-      return apiRequest(`/api/sessions/${sessionId}/conversation`, {
-        method: "POST",
-        body: { message: messageContent },
-      });
+      const response = await apiRequest("POST", `/api/sessions/${sessionId}/conversation`, { message: messageContent });
+      return response.json();
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/sessions", sessionId] });
