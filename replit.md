@@ -97,6 +97,7 @@ The application centers around a 10-step workflow system:
 Changelog:
 - July 01, 2025. Initial setup
 - July 13, 2025. Enhanced use case generation with detailed narratives (300-500 words), extended step sequences (8-12 steps), emotional elements, business metrics, and realistic scenarios
+- July 13, 2025. Implemented knowledge graph-based conversational AI interface with 10 stages: Problem Discovery → Customer Interviews → ICP Definition → Use Case → Market Research → Product Requirements → MVP Scope → Prototype → User Testing → Product-Market Fit. AI assistant now asks clarifying questions and waits for user input before proceeding.
 ```
 
 ## User Preferences
