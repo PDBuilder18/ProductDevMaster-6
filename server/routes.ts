@@ -391,9 +391,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const feedback = await storage.createFeedback(feedbackData);
       
-      await storage.updateSession(req.params.sessionId, {
-        completedSteps: [...(session?.completedSteps || []), 10],
-      });
+      const session = await storage.getSession(req.params.sessionId);
+      if (session) {
+        await storage.updateSession(req.params.sessionId, {
+          completedSteps: [...(session.completedSteps || []), 10],
+        });
+      }
       
       res.json(feedback);
     } catch (error) {
