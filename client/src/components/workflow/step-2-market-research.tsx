@@ -154,7 +154,7 @@ export function Step2MarketResearch() {
                       <ul className="text-sm text-gray-700 mt-1 space-y-1">
                         {findings.competitors.map((competitor, index) => (
                           <li key={index} className="flex items-center">
-                            <span className="w-2 h-2 bg-blue-600 rounded-full mr-2"></span>
+                            <span className="w-2 h-2 bg-primary-600 rounded-full mr-2"></span>
                             {competitor}
                           </li>
                         ))}

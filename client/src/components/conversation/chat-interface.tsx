@@ -138,7 +138,7 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
                 >
                   {msg.role === "assistant" && (
                     <div className="flex-shrink-0">
-                      <Bot className="h-8 w-8 text-blue-600 bg-blue-100 rounded-full p-1" />
+                      <Bot className="h-8 w-8 text-primary-600 bg-primary-50 rounded-full p-1" />
                     </div>
                   )}
                   <div

@@ -67,7 +67,7 @@ export function KnowledgeGraphProgress({ sessionId }: KnowledgeGraphProgressProp
           </div>
           <div className="w-full bg-gray-200 rounded-full h-2">
             <div 
-              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+              className="bg-primary-600 h-2 rounded-full transition-all duration-300"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>
@@ -85,7 +85,7 @@ export function KnowledgeGraphProgress({ sessionId }: KnowledgeGraphProgressProp
                   {status === "completed" ? (
                     <CheckCircle className="h-5 w-5 text-green-600" />
                   ) : status === "current" ? (
-                    <div className="h-5 w-5 rounded-full bg-blue-600 flex items-center justify-center">
+                    <div className="h-5 w-5 rounded-full bg-primary-600 flex items-center justify-center">
                       <div className="h-2 w-2 rounded-full bg-white" />
                     </div>
                   ) : (
@@ -96,7 +96,7 @@ export function KnowledgeGraphProgress({ sessionId }: KnowledgeGraphProgressProp
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2">
                     <span className={`text-sm font-medium ${
-                      status === "current" ? "text-blue-600" : 
+                      status === "current" ? "text-primary-600" : 
                       status === "completed" ? "text-green-600" : 
                       "text-gray-600"
                     }`}>
