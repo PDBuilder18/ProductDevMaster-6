@@ -21,6 +21,8 @@ export function Step1Problem() {
   const [problemDescription, setProblemDescription] = useState(
     workflowData.problemStatement?.original || ""
   );
+  const [clarifyingQuestions, setClarifyingQuestions] = useState<string[]>([]);
+  const [showClarification, setShowClarification] = useState(false);
 
   const analysisMutation = useMutation({
     mutationFn: async (problem: string) => {
@@ -51,15 +53,64 @@ export function Step1Problem() {
     },
   });
 
+  const validateInput = (text: string) => {
+    const trimmed = text.trim();
+    const wordCount = trimmed.split(/\s+/).filter(word => word.length > 0).length;
+    const questions = [];
+
+    if (trimmed.length < 10) {
+      return { isValid: false, reason: "Problem description must be at least 10 characters long." };
+    }
+
+    if (wordCount < 5) {
+      return { isValid: false, reason: "Please provide more detail. Your problem description is too brief." };
+    }
+
+    // Check for vague descriptions
+    const vaguePhrases = ['something', 'stuff', 'things', 'issue', 'problem', 'better', 'improve'];
+    const hasVagueWords = vaguePhrases.some(phrase => trimmed.toLowerCase().includes(phrase));
+    
+    if (hasVagueWords && wordCount < 15) {
+      questions.push("Can you be more specific about what exactly the problem is?");
+    }
+
+    // Check for missing context
+    if (!trimmed.toLowerCase().includes('who') && !trimmed.toLowerCase().includes('people') && !trimmed.toLowerCase().includes('user')) {
+      questions.push("Who specifically experiences this problem?");
+    }
+
+    if (!trimmed.toLowerCase().includes('when') && !trimmed.toLowerCase().includes('time')) {
+      questions.push("When or in what situation does this problem occur?");
+    }
+
+    if (!trimmed.toLowerCase().includes('why') && !trimmed.toLowerCase().includes('because')) {
+      questions.push("Why is this a problem that needs to be solved?");
+    }
+
+    if (questions.length > 0) {
+      return { isValid: false, reason: "Your description needs more detail.", questions };
+    }
+
+    return { isValid: true };
+  };
+
   const handleAnalyze = () => {
-    if (problemDescription.trim().length < 10) {
-      toast({
-        title: "Invalid input",
-        description: "Problem description must be at least 10 characters long.",
-        variant: "destructive",
-      });
+    const validation = validateInput(problemDescription);
+    
+    if (!validation.isValid) {
+      if (validation.questions) {
+        setClarifyingQuestions(validation.questions);
+        setShowClarification(true);
+      } else {
+        toast({
+          title: "Input needs improvement",
+          description: validation.reason,
+          variant: "destructive",
+        });
+      }
       return;
     }
+    
     analysisMutation.mutate(problemDescription);
   };
 
@@ -119,10 +170,32 @@ export function Step1Problem() {
               id="problem-description"
               rows={4}
               value={problemDescription}
-              onChange={(e) => setProblemDescription(e.target.value)}
+              onChange={(e) => {
+                setProblemDescription(e.target.value);
+                if (showClarification) {
+                  setShowClarification(false);
+                }
+              }}
               placeholder="Describe the problem you want to solve in detail..."
               className="mt-2"
             />
+            
+            {showClarification && (
+              <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
+                <h4 className="font-medium text-amber-900 mb-2">Please provide more details:</h4>
+                <ul className="text-sm text-amber-800 space-y-1">
+                  {clarifyingQuestions.map((question, index) => (
+                    <li key={index} className="flex items-start">
+                      <span className="text-amber-600 mr-2">•</span>
+                      {question}
+                    </li>
+                  ))}
+                </ul>
+                <p className="text-xs text-amber-700 mt-2">
+                  Update your description above to include these details, then try analyzing again.
+                </p>
+              </div>
+            )}
             <p className="text-sm text-gray-500 mt-1">
               Be specific about who experiences this problem and when
             </p>

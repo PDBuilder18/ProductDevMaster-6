@@ -23,6 +23,7 @@ interface StageInfo {
 
 export function ChatInterface({ sessionId }: ChatInterfaceProps) {
   const [message, setMessage] = useState("");
+  const [validationError, setValidationError] = useState<string | null>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const queryClient = useQueryClient();
 
@@ -57,11 +58,43 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
     }
   }, [session?.conversationHistory]);
 
+  const validateMessage = (text: string) => {
+    const trimmed = text.trim();
+    const wordCount = trimmed.split(/\s+/).filter(word => word.length > 0).length;
+    
+    if (trimmed.length < 3) {
+      return { isValid: false, reason: "Please enter a more detailed message." };
+    }
+    
+    if (wordCount < 2) {
+      return { isValid: false, reason: "Please provide more context in your message." };
+    }
+    
+    // Check for very short responses that might need clarification
+    const shortResponses = ['yes', 'no', 'ok', 'sure', 'maybe', 'idk', 'dunno', 'fine', 'good'];
+    if (shortResponses.includes(trimmed.toLowerCase())) {
+      return { isValid: false, reason: "Please provide more detail. Can you elaborate on your response?" };
+    }
+    
+    return { isValid: true };
+  };
+
   const handleSendMessage = (e: React.FormEvent) => {
     e.preventDefault();
-    if (message.trim() && !sendMessageMutation.isPending) {
-      sendMessageMutation.mutate(message.trim());
+    if (!message.trim() || sendMessageMutation.isPending) return;
+    
+    const validation = validateMessage(message);
+    if (!validation.isValid) {
+      setValidationError(validation.reason);
+      // Clear error after 3 seconds
+      setTimeout(() => {
+        setValidationError(null);
+      }, 3000);
+      return;
     }
+    
+    setValidationError(null);
+    sendMessageMutation.mutate(message.trim());
   };
 
   const formatStageTitle = (stage: string) => {
@@ -178,21 +211,31 @@ export function ChatInterface({ sessionId }: ChatInterfaceProps) {
           </ScrollArea>
 
           {/* Message Input */}
-          <form onSubmit={handleSendMessage} className="flex gap-2 pt-4">
-            <Input
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder="Type your message..."
-              disabled={sendMessageMutation.isPending}
-              className="flex-1"
-            />
-            <Button
-              type="submit"
-              disabled={!message.trim() || sendMessageMutation.isPending}
-              size="sm"
-            >
-              <Send className="h-4 w-4" />
-            </Button>
+          <form onSubmit={handleSendMessage} className="pt-4">
+            {validationError && (
+              <div className="mb-2 p-2 bg-red-50 border border-red-200 rounded text-sm text-red-800">
+                {validationError}
+              </div>
+            )}
+            <div className="flex gap-2">
+              <Input
+                value={message}
+                onChange={(e) => {
+                  setMessage(e.target.value);
+                  if (validationError) setValidationError(null);
+                }}
+                placeholder="Type your message..."
+                disabled={sendMessageMutation.isPending}
+                className="flex-1"
+              />
+              <Button
+                type="submit"
+                disabled={!message.trim() || sendMessageMutation.isPending}
+                size="sm"
+              >
+                <Send className="h-4 w-4" />
+              </Button>
+            </div>
           </form>
         </CardContent>
       </Card>
