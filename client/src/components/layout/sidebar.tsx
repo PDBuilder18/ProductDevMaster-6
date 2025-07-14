@@ -2,6 +2,7 @@ import { useWorkflow } from "@/hooks/use-workflow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Lightbulb, BookOpen, Clock, CheckCircle } from "lucide-react";
 import { WORKFLOW_STEPS } from "@/lib/types";
+import { ProgressStepper } from "@/components/workflow/progress-stepper";
 
 export function Sidebar() {
   const { completedSteps, currentStep } = useWorkflow();
@@ -10,6 +11,9 @@ export function Sidebar() {
 
   return (
     <div className="space-y-6">
+      {/* Progress Stepper */}
+      <ProgressStepper />
+      
       {/* Progress Card */}
       <Card>
         <CardHeader>
