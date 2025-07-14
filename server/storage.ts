@@ -63,6 +63,9 @@ export class MemStorage implements IStorage {
       id: this.currentFeedbackId++,
       ...feedbackData,
       improvements: feedbackData.improvements || null,
+      mostValuable: feedbackData.mostValuable || null,
+      wouldRecommend: feedbackData.wouldRecommend || null,
+      recommendationReason: feedbackData.recommendationReason || null,
       createdAt: new Date(),
     };
     this.feedbacks.set(feedback.id, feedback);

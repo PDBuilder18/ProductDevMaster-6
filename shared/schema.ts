@@ -21,6 +21,9 @@ export const feedback = pgTable("feedback", {
   rating: integer("rating").notNull(),
   helpfulness: integer("helpfulness").notNull(),
   improvements: text("improvements"),
+  mostValuable: text("most_valuable"),
+  wouldRecommend: text("would_recommend"),
+  recommendationReason: text("recommendation_reason"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

@@ -12,6 +12,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { apiRequest } from "@/lib/queryClient";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { Star, MessageSquare, ArrowLeft, CheckCircle, ThumbsUp } from "lucide-react";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 
@@ -19,6 +20,9 @@ const feedbackSchema = z.object({
   rating: z.number().min(1).max(10),
   helpfulness: z.number().min(1).max(10),
   improvements: z.string().optional(),
+  mostValuable: z.string().optional(),
+  wouldRecommend: z.string().optional(),
+  recommendationReason: z.string().optional(),
 });
 
 type FeedbackForm = z.infer<typeof feedbackSchema>;
@@ -34,6 +38,9 @@ export function Step10Feedback() {
       rating: 0,
       helpfulness: 0,
       improvements: "",
+      mostValuable: "",
+      wouldRecommend: "",
+      recommendationReason: "",
     },
   });
 
@@ -238,23 +245,118 @@ export function Step10Feedback() {
                     Quick Questions
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-3">
-                  <div className="text-sm">
-                    <p className="font-medium text-blue-900 mb-2">What was most valuable about this process?</p>
-                    <ul className="text-blue-800 space-y-1 text-xs">
-                      <li>• Structured approach to problem analysis</li>
-                      <li>• AI-powered insights and suggestions</li>
-                      <li>• Market research and competitor analysis</li>
-                      <li>• Feature prioritization framework</li>
-                      <li>• Comprehensive MVP document</li>
-                    </ul>
-                  </div>
-                  <div className="text-sm">
-                    <p className="font-medium text-blue-900 mb-2">Would you recommend PDBUILDER to other founders?</p>
-                    <p className="text-blue-800 text-xs">
-                      Your rating above helps us understand this. Thank you for your honesty!
-                    </p>
-                  </div>
+                <CardContent className="space-y-6">
+                  {/* Most Valuable Feature */}
+                  <FormField
+                    control={form.control}
+                    name="mostValuable"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-blue-900">
+                          What was most valuable about this process?
+                        </FormLabel>
+                        <FormControl>
+                          <RadioGroup
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            className="space-y-2"
+                          >
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="structured-approach" id="structured" />
+                              <Label htmlFor="structured" className="text-sm text-blue-800">
+                                Structured approach to problem analysis
+                              </Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="ai-insights" id="ai" />
+                              <Label htmlFor="ai" className="text-sm text-blue-800">
+                                AI-powered insights and suggestions
+                              </Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="market-research" id="market" />
+                              <Label htmlFor="market" className="text-sm text-blue-800">
+                                Market research and competitor analysis
+                              </Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="prioritization" id="prioritization" />
+                              <Label htmlFor="prioritization" className="text-sm text-blue-800">
+                                Feature prioritization framework
+                              </Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="mvp-document" id="document" />
+                              <Label htmlFor="document" className="text-sm text-blue-800">
+                                Comprehensive MVP document
+                              </Label>
+                            </div>
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Would Recommend */}
+                  <FormField
+                    control={form.control}
+                    name="wouldRecommend"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-blue-900">
+                          Would you recommend PDBUILDER to other founders?
+                        </FormLabel>
+                        <FormControl>
+                          <RadioGroup
+                            value={field.value}
+                            onValueChange={field.onChange}
+                            className="space-y-2"
+                          >
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="yes" id="recommend-yes" />
+                              <Label htmlFor="recommend-yes" className="text-sm text-blue-800">
+                                Yes, definitely
+                              </Label>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <RadioGroupItem value="no" id="recommend-no" />
+                              <Label htmlFor="recommend-no" className="text-sm text-blue-800">
+                                No, not really
+                              </Label>
+                            </div>
+                          </RadioGroup>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  {/* Recommendation Reason */}
+                  {form.watch("wouldRecommend") && (
+                    <FormField
+                      control={form.control}
+                      name="recommendationReason"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-sm font-medium text-blue-900">
+                            {form.watch("wouldRecommend") === "yes" 
+                              ? "Why would you recommend it?" 
+                              : "What would need to improve for you to recommend it?"}
+                          </FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Share your thoughts..."
+                              rows={3}
+                              {...field}
+                              className="text-sm"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  )}
                 </CardContent>
               </Card>
 
