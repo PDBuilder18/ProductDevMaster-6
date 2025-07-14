@@ -74,16 +74,27 @@ export function Step1Problem() {
       questions.push("Can you be more specific about what exactly the problem is?");
     }
 
-    // Check for missing context
-    if (!trimmed.toLowerCase().includes('who') && !trimmed.toLowerCase().includes('people') && !trimmed.toLowerCase().includes('user')) {
+    // Check for missing context - who experiences the problem
+    const whoKeywords = ['who', 'people', 'user', 'users', 'customer', 'customers', 'business', 'businesses', 'owner', 'owners', 'manager', 'managers', 'employee', 'employees', 'individual', 'individuals', 'person', 'company', 'companies', 'organization', 'organizations', 'team', 'teams', 'student', 'students', 'professional', 'professionals'];
+    const hasWhoContext = whoKeywords.some(keyword => trimmed.toLowerCase().includes(keyword));
+    
+    if (!hasWhoContext) {
       questions.push("Who specifically experiences this problem?");
     }
 
-    if (!trimmed.toLowerCase().includes('when') && !trimmed.toLowerCase().includes('time')) {
+    // Check for missing context - when/situation
+    const whenKeywords = ['when', 'time', 'during', 'while', 'after', 'before', 'situation', 'process', 'workflow', 'daily', 'weekly', 'monthly', 'regularly', 'frequently', 'often', 'sometimes', 'always', 'never', 'occasion', 'moment'];
+    const hasWhenContext = whenKeywords.some(keyword => trimmed.toLowerCase().includes(keyword));
+    
+    if (!hasWhenContext) {
       questions.push("When or in what situation does this problem occur?");
     }
 
-    if (!trimmed.toLowerCase().includes('why') && !trimmed.toLowerCase().includes('because')) {
+    // Check for missing context - why it's a problem
+    const whyKeywords = ['why', 'because', 'since', 'due to', 'leads to', 'causes', 'results in', 'impact', 'affects', 'hurts', 'damages', 'prevents', 'blocks', 'hinders', 'problem', 'issue', 'challenge', 'difficulty', 'struggle', 'pain', 'frustration', 'cost', 'loss', 'waste'];
+    const hasWhyContext = whyKeywords.some(keyword => trimmed.toLowerCase().includes(keyword));
+    
+    if (!hasWhyContext) {
       questions.push("Why is this a problem that needs to be solved?");
     }
 
