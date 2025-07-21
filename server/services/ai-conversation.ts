@@ -146,8 +146,8 @@ const STAGE_DEFINITIONS: Record<KnowledgeGraphStage, StageInfo> = {
 };
 
 export class AIConversationService {
-  private getStageInfo(stage: KnowledgeGraphStage): StageInfo {
-    return STAGE_DEFINITIONS[stage];
+  private getStageInfo(stage: KnowledgeGraphStage): StageInfo | null {
+    return STAGE_DEFINITIONS[stage] || null;
   }
 
   private getNextStage(currentStage: KnowledgeGraphStage): KnowledgeGraphStage | null {
@@ -167,6 +167,13 @@ export class AIConversationService {
     stageComplete?: boolean;
   }> {
     const stageInfo = this.getStageInfo(currentStage);
+    if (!stageInfo) {
+      return {
+        response: "I'm having trouble with this stage. Let me help you with problem discovery instead.",
+        action: "continue",
+        stageComplete: false
+      };
+    }
     const nextStage = this.getNextStage(currentStage);
     
     // Build context from conversation history
@@ -174,15 +181,15 @@ export class AIConversationService {
       `${msg.role}: ${msg.content}`
     ).join('\n');
 
-    const systemPrompt = `You are a friendly AI assistant helping a first-time startup founder develop their idea into an MVP. You're currently working on the "${stageInfo.title}" stage.
+    const systemPrompt = `You are a friendly AI assistant helping a first-time startup founder develop their idea into an MVP. You're currently working on the "${stageInfo?.title || 'Problem Discovery'}" stage.
 
 Stage Context:
-- Title: ${stageInfo.title}
-- Description: ${stageInfo.description}
-- Explanation: ${stageInfo.explanation}
-- Example: ${stageInfo.example}
-- Key Questions for this stage: ${stageInfo.questions.join(', ')}
-- Next Stage: ${nextStage ? STAGE_DEFINITIONS[nextStage].title : "Final stage"}
+- Title: ${stageInfo?.title || 'Problem Discovery'}
+- Description: ${stageInfo?.description || 'Let\'s identify the core problem you want to solve'}
+- Explanation: ${stageInfo?.explanation || 'This stage helps you clearly define what problem you\'re trying to solve.'}
+- Example: ${stageInfo?.example || 'Instead of \'people need better apps\', try \'small restaurant owners waste 2 hours daily on manual inventory tracking\''}
+- Key Questions for this stage: ${stageInfo?.questions?.join(', ') || 'What specific problem are you trying to solve?'}
+- Next Stage: ${nextStage && STAGE_DEFINITIONS[nextStage] ? STAGE_DEFINITIONS[nextStage].title : "Final stage"}
 
 Your personality:
 - Friendly and encouraging
@@ -242,14 +249,14 @@ Respond with JSON in this format:
     } catch (error) {
       console.error('AI conversation generation failed:', error);
       return {
-        response: `I'm here to help you with ${stageInfo.title}. ${stageInfo.explanation}`,
+        response: `I'm here to help you with ${stageInfo?.title || 'your startup journey'}. ${stageInfo?.explanation || 'Let me know what you\'d like to work on.'}`,
         action: "continue",
         stageComplete: false
       };
     }
   }
 
-  getStageOverview(stage: KnowledgeGraphStage): StageInfo {
+  getStageOverview(stage: KnowledgeGraphStage): StageInfo | null {
     return this.getStageInfo(stage);
   }
 
