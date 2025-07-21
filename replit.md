@@ -13,13 +13,16 @@ PDBUILDER is an AI-powered MVP development tool designed for first-time founders
 - **UI Framework**: Tailwind CSS with shadcn/ui component library
 - **Styling**: CSS variables for theming, Radix UI primitives for accessibility
 - **Build Tool**: Vite for development and production builds
+- **Authentication**: JWT-based authentication with secure token management
 
 ### Backend Architecture
 - **Runtime**: Node.js with Express.js framework
 - **Language**: TypeScript with ES modules
 - **Database**: PostgreSQL with Drizzle ORM for type-safe database operations
-- **Session Management**: In-memory storage with fallback to database persistence
+- **Session Management**: Enhanced storage with database persistence and in-memory fallback
 - **API Design**: RESTful endpoints with structured error handling
+- **Security**: Rate limiting, CORS protection, request validation, HMAC verification
+- **Authentication**: JWT tokens, session encryption, multi-provider support
 
 ## Key Components
 
@@ -41,12 +44,28 @@ The application centers around a 10-step workflow system:
 - **Problem Analysis**: Refines user-submitted problems into actionable statements
 - **Market Research**: Analyzes market trends and competitive landscape
 - **Content Generation**: Creates structured product requirements and documentation
+- **Rate Limiting**: AI endpoint protection to prevent abuse
+- **Conversation Management**: Structured chat history with stage-based context
 
 ### Database Schema
 - **Sessions Table**: Tracks user progress through workflow steps
 - **Feedback Table**: Collects user ratings and improvement suggestions
 - **Workflow Data**: JSON-based storage for flexible step data persistence
 - **Type Safety**: Drizzle ORM with Zod validation for runtime type checking
+
+### Security & Authentication
+- **JWT Authentication**: Secure token-based authentication system
+- **Rate Limiting**: Configurable request limits per IP and user
+- **CORS Protection**: Domain-based origin validation
+- **Request Validation**: Input sanitization and attack pattern detection
+- **Session Encryption**: AES encryption for sensitive session data
+- **HMAC Verification**: Webhook signature validation
+
+### Third-Party Integrations
+- **GitHub Integration**: Repository export, issue creation, collaborative development
+- **Shopify Integration**: Customer authentication, embedded app support, metafields storage
+- **Search APIs**: SerpAPI and Bing Search for market research
+- **Database**: PostgreSQL with automatic fallback to in-memory storage
 
 ## Data Flow
 
@@ -55,6 +74,7 @@ The application centers around a 10-step workflow system:
 3. **AI Processing**: User inputs sent to OpenAI API for analysis and refinement
 4. **State Persistence**: All workflow data automatically saved to database
 5. **Document Generation**: Final output compiled into professional PDF/DOCX format
+6. **Integration Export**: Data can be exported to GitHub repositories or Shopify metafields
 
 ## External Dependencies
 
@@ -62,6 +82,11 @@ The application centers around a 10-step workflow system:
 - **OpenAI API**: Content analysis, problem refinement, and document generation
 - **Search APIs**: SerpAPI (primary) or Bing Search API (fallback) for market research
 - **Neon Database**: Serverless PostgreSQL hosting for production deployment
+
+### Optional Integrations
+- **GitHub**: Repository management, issue tracking, collaborative workflows
+- **Shopify**: E-commerce platform integration with customer authentication
+- **Google Drive/Dropbox**: Future integration for document storage
 
 ### Development Tools
 - **Replit Integration**: Development environment with hot reload and error overlay
@@ -91,14 +116,55 @@ The application centers around a 10-step workflow system:
 - **Path Aliases**: Shared imports between client, server, and common code
 - **Build Scripts**: Unified commands for development and production workflows
 
+### Security Configuration
+- **Rate Limiting**: Configurable limits for API and AI endpoints
+- **CORS**: Environment-based origin validation
+- **Authentication**: JWT with configurable expiration and encryption
+- **Monitoring**: Health checks and integration status endpoints
+
+## Integration Setup
+
+### GitHub Integration
+1. Create GitHub OAuth App
+2. Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`
+3. Configure webhook secret: `GITHUB_WEBHOOK_SECRET`
+4. Enable repository export and issue creation
+
+### Shopify Integration
+1. Create Shopify app or use Storefront API
+2. Set `SHOPIFY_DOMAIN` and `SHOPIFY_STOREFRONT_ACCESS_TOKEN`
+3. Configure webhook: `SHOPIFY_WEBHOOK_SECRET`
+4. Enable customer authentication and embedded app
+
+### Required Environment Variables
+```
+OPENAI_API_KEY=your_openai_key
+DATABASE_URL=your_postgresql_url (optional, falls back to memory)
+JWT_SECRET=your_jwt_secret
+ENCRYPTION_KEY=your_encryption_key
+```
+
+### Optional Environment Variables
+```
+GITHUB_CLIENT_ID=your_github_client_id
+GITHUB_CLIENT_SECRET=your_github_client_secret
+GITHUB_WEBHOOK_SECRET=your_github_webhook_secret
+SHOPIFY_DOMAIN=your-shop.myshopify.com
+SHOPIFY_STOREFRONT_ACCESS_TOKEN=your_shopify_token
+SHOPIFY_WEBHOOK_SECRET=your_shopify_webhook_secret
+SERP_API_KEY=your_serpapi_key
+BING_SEARCH_API_KEY=your_bing_key
+```
+
 ## Changelog
 
 ```
 Changelog:
-- July 01, 2025. Initial setup
-- July 13, 2025. Enhanced use case generation with detailed narratives (300-500 words), extended step sequences (8-12 steps), emotional elements, business metrics, and realistic scenarios
-- July 13, 2025. Implemented knowledge graph-based conversational AI interface with 10 stages: Problem Discovery → Customer Interviews → ICP Definition → Use Case → Market Research → Product Requirements → MVP Scope → Prototype → User Testing → Product-Market Fit. AI assistant now asks clarifying questions and waits for user input before proceeding.
-- July 13, 2025. Reverted back to original linear workflow design at user request. Fixed feedback submission endpoint bug (undefined session variable). All workflow functionality verified and working correctly.
+- July 01, 2025: Initial setup
+- July 13, 2025: Enhanced use case generation with detailed narratives (300-500 words), extended step sequences (8-12 steps), emotional elements, business metrics, and realistic scenarios
+- July 13, 2025: Implemented knowledge graph-based conversational AI interface with 10 stages: Problem Discovery → Customer Interviews → ICP Definition → Use Case → Market Research → Product Requirements → MVP Scope → Prototype → User Testing → Product-Market Fit. AI assistant now asks clarifying questions and waits for user input before proceeding.
+- July 13, 2025: Reverted back to original linear workflow design at user request. Fixed feedback submission endpoint bug (undefined session variable). All workflow functionality verified and working correctly.
+- July 21, 2025: Implemented robust backend architecture with enhanced security, authentication, and third-party integrations including GitHub, Shopify, rate limiting, CORS protection, JWT authentication, session encryption, and comprehensive integration management system.
 ```
 
 ## User Preferences

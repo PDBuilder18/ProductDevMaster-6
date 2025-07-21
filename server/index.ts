@@ -1,10 +1,21 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import { registerAuthRoutes } from "./routes/auth";
 import { setupVite, serveStatic, log } from "./vite";
+import { corsOptions, rateLimitMiddleware, validateRequest } from "./middleware/security";
 
 const app = express();
-app.use(express.json());
-app.use(express.urlencoded({ extended: false }));
+
+// Security middleware (applied early) - disabled CSP for development
+app.use(corsOptions);
+app.use(rateLimitMiddleware);
+
+// Body parsing middleware
+app.use(express.json({ limit: '10mb' }));
+app.use(express.urlencoded({ extended: false, limit: '10mb' }));
+
+// Request validation middleware
+app.use(validateRequest);
 
 // Serve static files from temp directory for document downloads
 app.use('/temp', express.static('temp'));
@@ -41,6 +52,7 @@ app.use((req, res, next) => {
 
 (async () => {
   const server = await registerRoutes(app);
+  registerAuthRoutes(app);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;

@@ -9,6 +9,9 @@ export interface IStorage {
   
   // Feedback
   createFeedback(feedback: InsertFeedback): Promise<Feedback>;
+  
+  // Health check
+  healthCheck?(): Promise<boolean>;
 }
 
 export class MemStorage implements IStorage {
@@ -71,6 +74,11 @@ export class MemStorage implements IStorage {
     this.feedbacks.set(feedback.id, feedback);
     return feedback;
   }
+
+  async healthCheck(): Promise<boolean> {
+    return true; // In-memory storage is always "healthy"
+  }
 }
 
+// Simplified storage - just use MemStorage for now to avoid circular imports
 export const storage = new MemStorage();

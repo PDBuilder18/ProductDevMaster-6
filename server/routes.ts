@@ -1,6 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { optionalAuth, validateSessionAccess, AuthRequest } from "./middleware/auth";
+import { aiRateLimitMiddleware } from "./middleware/security";
 import { 
   insertSessionSchema, 
   insertFeedbackSchema, 
@@ -55,8 +57,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // New AI Conversation API
-  app.post("/api/sessions/:sessionId/conversation", async (req, res) => {
+  // New AI Conversation API (with rate limiting)
+  app.post("/api/sessions/:sessionId/conversation", optionalAuth, validateSessionAccess, aiRateLimitMiddleware, async (req: AuthRequest, res) => {
     try {
       const { message } = req.body;
       const session = await storage.getSession(req.params.sessionId);
@@ -153,9 +155,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       await storage.updateSession(req.params.sessionId, {
-        data: { ...session.data, problemStatement: { ...problem, ...analysis } },
-        completedSteps: [1],
-        currentStep: 2,
+        data: { ...(session.data as any), problemStatement: { ...problem, ...analysis } },
+        completedStages: ['problem-discovery'],
+        currentStage: 'customer-interviews',
       });
       
       res.json(analysis);
@@ -177,7 +179,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           return res.status(404).json({ error: "Session not found" });
         }
         
-        const problemStatement = session.data?.problemStatement?.refined || session.data?.problemStatement?.original;
+        const problemStatement = (session.data as any)?.problemStatement?.refined || (session.data as any)?.problemStatement?.original;
         
         if (problemStatement) {
           findings = await searchService.conductMarketResearch(problemStatement);
@@ -199,11 +201,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session.data,
+          ...(session.data as any),
           marketResearch: { ...marketResearch, findings } 
         },
-        completedSteps: [...(session.completedSteps || []), 2],
-        currentStep: 3,
+        completedStages: [...(session.completedStages || []), 'market-research'],
+        currentStage: 'icp-definition',
       });
       
       res.json(findings);
@@ -217,21 +219,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sessions/:sessionId/root-cause", async (req, res) => {
     try {
       const session = await storage.getSession(req.params.sessionId);
-      const problemStatement = session?.data?.problemStatement?.refined || session?.data?.problemStatement?.original;
+      const problemStatement = (session?.data as any)?.problemStatement?.refined || (session?.data as any)?.problemStatement?.original;
       
       const rootCauseAnalysis = await openaiService.conductRootCauseAnalysis(problemStatement);
       
       await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session?.data,
+          ...(session?.data as any),
           rootCause: rootCauseAnalysis 
         },
-        completedSteps: [...(session?.completedSteps || []), 3],
-        currentStep: 4,
+        completedStages: [...(session?.completedStages || []), 'root-cause-analysis'],
+        currentStage: 'existing-solutions',
       });
       
       res.json(rootCauseAnalysis);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -240,7 +242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sessions/:sessionId/existing-solutions", async (req, res) => {
     try {
       const session = await storage.getSession(req.params.sessionId);
-      const problemStatement = session?.data?.problemStatement?.refined || session?.data?.problemStatement?.original;
+      const problemStatement = (session?.data as any)?.problemStatement?.refined || (session?.data as any)?.problemStatement?.original;
       
       const solutions = await searchService.findExistingSolutions(problemStatement);
       const gapAnalysis = await openaiService.analyzeGaps(solutions, problemStatement);
@@ -249,11 +251,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session?.data,
+          ...(session?.data as any),
           existingSolutions 
         },
-        completedSteps: [...(session?.completedSteps || []), 4],
-        currentStep: 5,
+        completedStages: [...(session?.completedStages || []), 'existing-solutions'],
+        currentStage: 'customer-profile',
       });
       
       res.json(existingSolutions);
@@ -266,21 +268,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sessions/:sessionId/icp", async (req, res) => {
     try {
       const session = await storage.getSession(req.params.sessionId);
-      const problemStatement = session?.data?.problemStatement?.refined || session?.data?.problemStatement?.original;
+      const problemStatement = (session?.data as any)?.problemStatement?.refined || (session?.data as any)?.problemStatement?.original;
       
       const icpProfiles = await openaiService.generateICP(problemStatement);
       
       await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session?.data,
+          ...(session?.data as any),
           icp: icpProfiles[0] // Use first suggested profile
         },
-        completedSteps: [...(session?.completedSteps || []), 5],
-        currentStep: 6,
+        completedStages: [...(session?.completedStages || []), 'customer-profile'],
+        currentStage: 'use-case-definition',
       });
       
       res.json(icpProfiles);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -289,22 +291,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sessions/:sessionId/use-case", async (req, res) => {
     try {
       const session = await storage.getSession(req.params.sessionId);
-      const icp = session?.data?.icp;
-      const problemStatement = session?.data?.problemStatement?.refined || session?.data?.problemStatement?.original;
+      const icp = (session?.data as any)?.icp;
+      const problemStatement = (session?.data as any)?.problemStatement?.refined || (session?.data as any)?.problemStatement?.original;
       
       const useCase = await openaiService.generateUseCase(problemStatement, icp);
       
       await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session?.data,
+          ...(session?.data as any),
           useCase 
         },
-        completedSteps: [...(session?.completedSteps || []), 6],
-        currentStep: 7,
+        completedStages: [...(session?.completedStages || []), 'use-case-definition'],
+        currentStage: 'product-requirements',
       });
       
       res.json(useCase);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -313,22 +315,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sessions/:sessionId/requirements", async (req, res) => {
     try {
       const session = await storage.getSession(req.params.sessionId);
-      const useCase = session?.data?.useCase;
-      const rootCause = session?.data?.rootCause;
+      const useCase = (session?.data as any)?.useCase;
+      const rootCause = (session?.data as any)?.rootCause;
       
       const requirements = await openaiService.generateProductRequirements(useCase, rootCause);
       
       await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session?.data,
+          ...(session?.data as any),
           productRequirements: requirements 
         },
-        completedSteps: [...(session?.completedSteps || []), 7],
-        currentStep: 8,
+        completedStages: [...(session?.completedStages || []), 'product-requirements'],
+        currentStage: 'prioritization',
       });
       
       res.json(requirements);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -345,15 +347,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       await storage.updateSession(req.params.sessionId, {
         data: { 
-          ...session?.data,
+          ...(session?.data as any),
           prioritization 
         },
-        completedSteps: [...(session?.completedSteps || []), 8],
-        currentStep: 9,
+        completedStages: [...(session?.completedStages || []), 'prioritization'],
+        currentStage: 'export',
       });
       
       res.json(prioritization);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -368,11 +370,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Session not found" });
       }
       
-      const document = await documentService.generateMVPDocument(session.data, format);
+      const document = await documentService.generateMVPDocument(session.data as any, format);
       
       await storage.updateSession(req.params.sessionId, {
-        completedSteps: [...(session.completedSteps || []), 9],
-        currentStep: 10,
+        completedStages: [...(session.completedStages || []), 'export'],
+        currentStage: 'feedback',
       });
       
       res.json({ downloadUrl: document.url, filename: document.filename });
@@ -394,13 +396,81 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const session = await storage.getSession(req.params.sessionId);
       if (session) {
         await storage.updateSession(req.params.sessionId, {
-          completedSteps: [...(session.completedSteps || []), 10],
+          completedStages: [...(session.completedStages || []), 'feedback'],
         });
       }
       
       res.json(feedback);
     } catch (error) {
       res.status(400).json({ error: error.message });
+    }
+  });
+
+  // Integration status endpoint
+  app.get("/api/integrations/status", async (req, res) => {
+    try {
+      const { getIntegrationStatus } = await import("./config/integrations");
+      const status = getIntegrationStatus();
+      res.json(status);
+    } catch (error: any) {
+      console.error('Failed to get integration status:', error);
+      res.status(500).json({ error: 'Failed to get integration status' });
+    }
+  });
+
+  // Configuration validation endpoint
+  app.get("/api/config/validate", async (req, res) => {
+    try {
+      const { validateRequiredIntegrations } = await import("./config/integrations");
+      const validation = validateRequiredIntegrations();
+      res.json(validation);
+    } catch (error: any) {
+      console.error('Failed to validate configuration:', error);
+      res.status(500).json({ error: 'Failed to validate configuration' });
+    }
+  });
+
+  // Health check endpoint with detailed service status
+  app.get("/api/health", async (req, res) => {
+    try {
+      const { validateRequiredIntegrations, getIntegrationConfig } = await import("./config/integrations");
+      const config = getIntegrationConfig();
+      const validation = validateRequiredIntegrations();
+      
+      // Test database connectivity if available
+      let dbHealth = true;
+      try {
+        if (typeof storage.healthCheck === 'function') {
+          dbHealth = await storage.healthCheck();
+        }
+      } catch (error) {
+        dbHealth = false;
+      }
+
+      const health = {
+        status: validation.valid ? 'healthy' : 'degraded',
+        timestamp: new Date().toISOString(),
+        services: {
+          api: true,
+          database: dbHealth,
+          openai: config.openai.enabled,
+          github: config.github.enabled,
+          shopify: config.shopify.enabled,
+          search: config.search.enabled,
+        },
+        missing: validation.missing,
+        version: process.env.npm_package_version || '1.0.0',
+      };
+
+      const statusCode = validation.valid && dbHealth ? 200 : 503;
+      res.status(statusCode).json(health);
+    } catch (error: any) {
+      console.error('Health check failed:', error);
+      res.status(500).json({
+        status: 'unhealthy',
+        timestamp: new Date().toISOString(),
+        error: 'Health check failed',
+      });
     }
   });
 
