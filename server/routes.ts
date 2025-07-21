@@ -70,7 +70,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Generate AI response
       const aiResponse = await aiConversationService.generateResponse(
         message,
-        session.currentStage,
+        session.currentStage as KnowledgeGraphStage,
         session.conversationHistory || [],
         session.data
       );
