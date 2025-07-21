@@ -152,7 +152,7 @@ export class AIConversationService {
 
   private getNextStage(currentStage: KnowledgeGraphStage): KnowledgeGraphStage | null {
     const stageInfo = this.getStageInfo(currentStage);
-    return stageInfo.nextStage || null;
+    return stageInfo?.nextStage || null;
   }
 
   async generateResponse(
