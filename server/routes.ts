@@ -143,24 +143,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Step 1: Problem Statement
+  // Step 1: Problem Statement - Redirects to conversation system
   app.post("/api/sessions/:sessionId/problem-analysis", async (req, res) => {
     try {
       const { problem } = req.body;
-      const analysis = await openaiService.analyzeProblemStatement(problem.original);
+      
+      // Redirect to the fixed conversation system instead of the old loop
+      const conversationResponse = await aiConversationService.generateResponse(
+        problem.original,
+        'problem-discovery' as KnowledgeGraphStage,
+        [],
+        {}
+      );
       
       const session = await storage.getSession(req.params.sessionId);
       if (!session) {
         return res.status(404).json({ error: "Session not found" });
       }
       
-      await storage.updateSession(req.params.sessionId, {
-        data: { ...(session.data as any), problemStatement: { ...problem, ...analysis } },
-        completedStages: ['problem-discovery'],
-        currentStage: 'customer-interviews',
-      });
+      // If the conversation system completed the stage, update accordingly
+      const updateData: any = {};
+      if (conversationResponse.stageComplete && conversationResponse.suggestedNextStage) {
+        updateData.currentStage = conversationResponse.suggestedNextStage;
+        updateData.completedStages = ['problem-discovery'];
+        updateData.data = { 
+          ...(session.data as any), 
+          problemStatement: { 
+            original: problem.original, 
+            refined: conversationResponse.response,
+            completed: true 
+          } 
+        };
+      }
       
-      res.json(analysis);
+      await storage.updateSession(req.params.sessionId, updateData);
+      
+      res.json({
+        refined: conversationResponse.response,
+        completed: conversationResponse.stageComplete,
+        suggestions: ["Use the conversation interface at /conversation for a better experience"]
+      });
     } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
