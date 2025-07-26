@@ -4,10 +4,11 @@ import { useWorkflow } from "@/hooks/use-workflow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiRequest } from "@/lib/queryClient";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
-import { Bot, CheckCircle, ArrowRight, Save, Info } from "lucide-react";
+import { Bot, CheckCircle, ArrowRight, Save, Info, ChevronRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ProblemAnalysis {
@@ -15,26 +16,39 @@ interface ProblemAnalysis {
   aiSuggestions: string[];
 }
 
+interface ProblemSteps {
+  industry: string;
+  targetAudience: string;
+  specificChallenge: string;
+  costImpact: string;
+  consequences: string;
+}
+
 export function Step1Problem() {
   const { sessionId, workflowData, completeStep, updateWorkflowData } = useWorkflow();
   const { toast } = useToast();
-  const [problemDescription, setProblemDescription] = useState(
-    workflowData.problemStatement?.original || ""
-  );
-  const [clarifyingQuestions, setClarifyingQuestions] = useState<string[]>([]);
-  const [showClarification, setShowClarification] = useState(false);
+  const [currentStep, setCurrentStep] = useState(1);
+  const [problemSteps, setProblemSteps] = useState<ProblemSteps>({
+    industry: (workflowData as any)?.problemStatement?.industry || "",
+    targetAudience: (workflowData as any)?.problemStatement?.targetAudience || "",
+    specificChallenge: (workflowData as any)?.problemStatement?.specificChallenge || "",
+    costImpact: (workflowData as any)?.problemStatement?.costImpact || "",
+    consequences: (workflowData as any)?.problemStatement?.consequences || ""
+  });
 
   const analysisMutation = useMutation({
-    mutationFn: async (problem: string) => {
+    mutationFn: async (problemData: ProblemSteps) => {
+      const combinedProblem = `Industry: ${problemData.industry}. Target Audience: ${problemData.targetAudience}. Challenge: ${problemData.specificChallenge}. Cost Impact: ${problemData.costImpact}. Consequences: ${problemData.consequences}`;
       const res = await apiRequest("POST", `/api/sessions/${sessionId}/problem-analysis`, {
-        problem: { original: problem }
+        problem: { original: combinedProblem }
       });
       return res.json() as Promise<ProblemAnalysis>;
     },
     onSuccess: (analysis) => {
       updateWorkflowData({
         problemStatement: {
-          original: problemDescription,
+          ...problemSteps,
+          original: `Industry: ${problemSteps.industry}. Target: ${problemSteps.targetAudience}. Challenge: ${problemSteps.specificChallenge}. Impact: ${problemSteps.costImpact}. Consequences: ${problemSteps.consequences}`,
           refined: analysis.refined,
           aiSuggestions: analysis.aiSuggestions,
         }
@@ -53,84 +67,67 @@ export function Step1Problem() {
     },
   });
 
-  const validateInput = (text: string) => {
-    const trimmed = text.trim();
-    const wordCount = trimmed.split(/\s+/).filter(word => word.length > 0).length;
-    const questions = [];
-
-    if (trimmed.length < 10) {
-      return { isValid: false, reason: "Problem description must be at least 10 characters long." };
+  const validateStep = (step: number) => {
+    switch (step) {
+      case 1:
+        return problemSteps.industry.trim().length > 2;
+      case 2:
+        return problemSteps.targetAudience.trim().length > 5;
+      case 3:
+        return problemSteps.specificChallenge.trim().length > 10;
+      case 4:
+        return problemSteps.costImpact.trim().length > 5;
+      case 5:
+        return problemSteps.consequences.trim().length > 10;
+      default:
+        return false;
     }
+  };
 
-    if (wordCount < 5) {
-      return { isValid: false, reason: "Please provide more detail. Your problem description is too brief." };
-    }
+  const canProceedToNext = (step: number) => {
+    return validateStep(step);
+  };
 
-    // Check for vague descriptions
-    const vaguePhrases = ['something', 'stuff', 'things', 'issue', 'problem', 'better', 'improve'];
-    const hasVagueWords = vaguePhrases.some(phrase => trimmed.toLowerCase().includes(phrase));
-    
-    if (hasVagueWords && wordCount < 15) {
-      questions.push("Can you be more specific about what exactly the problem is?");
-    }
-
-    // Check for missing context - who experiences the problem
-    const whoKeywords = ['who', 'people', 'user', 'users', 'customer', 'customers', 'business', 'businesses', 'owner', 'owners', 'manager', 'managers', 'employee', 'employees', 'individual', 'individuals', 'person', 'company', 'companies', 'organization', 'organizations', 'team', 'teams', 'student', 'students', 'professional', 'professionals'];
-    const hasWhoContext = whoKeywords.some(keyword => trimmed.toLowerCase().includes(keyword));
-    
-    if (!hasWhoContext) {
-      questions.push("Who specifically experiences this problem?");
-    }
-
-    // Check for missing context - when/situation
-    const whenKeywords = ['when', 'time', 'during', 'while', 'after', 'before', 'situation', 'process', 'workflow', 'daily', 'weekly', 'monthly', 'regularly', 'frequently', 'often', 'sometimes', 'always', 'never', 'occasion', 'moment'];
-    const hasWhenContext = whenKeywords.some(keyword => trimmed.toLowerCase().includes(keyword));
-    
-    if (!hasWhenContext) {
-      questions.push("When or in what situation does this problem occur?");
-    }
-
-    // Check for missing context - why it's a problem
-    const whyKeywords = ['why', 'because', 'since', 'due to', 'leads to', 'causes', 'results in', 'impact', 'affects', 'hurts', 'damages', 'prevents', 'blocks', 'hinders', 'problem', 'issue', 'challenge', 'difficulty', 'struggle', 'pain', 'frustration', 'cost', 'loss', 'waste'];
-    const hasWhyContext = whyKeywords.some(keyword => trimmed.toLowerCase().includes(keyword));
-    
-    if (!hasWhyContext) {
-      questions.push("Why is this a problem that needs to be solved?");
-    }
-
-    if (questions.length > 0) {
-      return { isValid: false, reason: "Your description needs more detail.", questions };
-    }
-
-    return { isValid: true };
+  const allStepsCompleted = () => {
+    return [1, 2, 3, 4, 5].every(step => validateStep(step));
   };
 
   const handleAnalyze = () => {
-    const validation = validateInput(problemDescription);
-    
-    if (!validation.isValid) {
-      if (validation.questions) {
-        setClarifyingQuestions(validation.questions);
-        setShowClarification(true);
-      } else {
-        toast({
-          title: "Input needs improvement",
-          description: validation.reason,
-          variant: "destructive",
-        });
-      }
+    if (!allStepsCompleted()) {
+      toast({
+        title: "Complete all steps first",
+        description: "Please fill out all 5 steps before analyzing your problem.",
+        variant: "destructive",
+      });
       return;
     }
     
-    analysisMutation.mutate(problemDescription);
+    analysisMutation.mutate(problemSteps);
+  };
+
+  const handleNextStep = () => {
+    if (canProceedToNext(currentStep)) {
+      setCurrentStep(currentStep + 1);
+    }
+  };
+
+  const handlePrevStep = () => {
+    if (currentStep > 1) {
+      setCurrentStep(currentStep - 1);
+    }
+  };
+
+  const updateStepField = (field: keyof ProblemSteps, value: string) => {
+    setProblemSteps(prev => ({ ...prev, [field]: value }));
   };
 
   const handleContinue = () => {
     completeStep(1, {
       problemStatement: {
-        original: problemDescription,
-        refined: workflowData.problemStatement?.refined,
-        aiSuggestions: workflowData.problemStatement?.aiSuggestions,
+        ...problemSteps,
+        original: `Industry: ${problemSteps.industry}. Target: ${problemSteps.targetAudience}. Challenge: ${problemSteps.specificChallenge}. Impact: ${problemSteps.costImpact}. Consequences: ${problemSteps.consequences}`,
+        refined: (workflowData as any)?.problemStatement?.refined,
+        aiSuggestions: (workflowData as any)?.problemStatement?.aiSuggestions,
       }
     });
   };
@@ -138,9 +135,10 @@ export function Step1Problem() {
   const handleSaveDraft = () => {
     updateWorkflowData({
       problemStatement: {
-        original: problemDescription,
-        refined: workflowData.problemStatement?.refined,
-        aiSuggestions: workflowData.problemStatement?.aiSuggestions,
+        ...problemSteps,
+        original: `Industry: ${problemSteps.industry}. Target: ${problemSteps.targetAudience}. Challenge: ${problemSteps.specificChallenge}. Impact: ${problemSteps.costImpact}. Consequences: ${problemSteps.consequences}`,
+        refined: (workflowData as any)?.problemStatement?.refined,
+        aiSuggestions: (workflowData as any)?.problemStatement?.aiSuggestions,
       }
     });
     toast({
@@ -150,12 +148,28 @@ export function Step1Problem() {
   };
 
   const applySuggestion = (suggestion: string) => {
-    setProblemDescription(suggestion);
+    // Parse the suggestion and apply it to the current step or all steps
+    const words = suggestion.split(' ');
+    if (currentStep === 1) {
+      updateStepField('industry', suggestion);
+    } else {
+      updateStepField('specificChallenge', suggestion);
+    }
   };
 
   if (analysisMutation.isPending) {
     return <LoadingOverlay message="Analyzing your problem statement..." />;
   }
+
+  const stepQuestions = [
+    { title: "Industry or Area", placeholder: "e.g., education, healthcare, finance, productivity", field: "industry" as keyof ProblemSteps },
+    { title: "Target Audience", placeholder: "e.g., graduate students working full-time, small business owners", field: "targetAudience" as keyof ProblemSteps },
+    { title: "Specific Challenge", placeholder: "What specific task or process do they struggle with?", field: "specificChallenge" as keyof ProblemSteps },
+    { title: "Cost Impact", placeholder: "How much time/money does this problem cost them?", field: "costImpact" as keyof ProblemSteps },
+    { title: "Consequences", placeholder: "What happens if this problem continues unsolved?", field: "consequences" as keyof ProblemSteps }
+  ];
+
+  const currentStepData = stepQuestions[currentStep - 1];
 
   return (
     <div className="space-y-6">
@@ -166,8 +180,8 @@ export function Step1Problem() {
               1
             </div>
             <div className="ml-4 flex-1">
-              <CardTitle className="text-xl">What problem do you want to solve?</CardTitle>
-              <p className="text-gray-600">Describe the problem you've observed or experienced</p>
+              <CardTitle className="text-xl">Problem Discovery - Step {currentStep} of 5</CardTitle>
+              <p className="text-gray-600">Let's break down your problem into focused questions</p>
             </div>
             <Button variant="ghost" size="sm">
               <Info className="h-4 w-4" />
@@ -175,56 +189,80 @@ export function Step1Problem() {
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div>
-            <Label htmlFor="problem-description">Problem Description *</Label>
-            <Textarea
-              id="problem-description"
-              rows={4}
-              value={problemDescription}
-              onChange={(e) => {
-                setProblemDescription(e.target.value);
-                if (showClarification) {
-                  setShowClarification(false);
-                }
-              }}
-              placeholder="Describe the problem you want to solve in detail..."
-              className="mt-2"
-            />
-            
-            {showClarification && (
-              <div className="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-lg">
-                <h4 className="font-medium text-amber-900 mb-2">Please provide more details:</h4>
-                <ul className="text-sm text-amber-800 space-y-1">
-                  {clarifyingQuestions.map((question, index) => (
-                    <li key={index} className="flex items-start">
-                      <span className="text-amber-600 mr-2">•</span>
-                      {question}
-                    </li>
-                  ))}
-                </ul>
-                <p className="text-xs text-amber-700 mt-2">
-                  Update your description above to include these details, then try analyzing again.
-                </p>
+          {/* Progress indicator */}
+          <div className="flex items-center space-x-2">
+            {[1, 2, 3, 4, 5].map((step) => (
+              <div key={step} className="flex items-center">
+                <div 
+                  className={`w-8 h-8 rounded-full flex items-center justify-center text-sm font-medium ${
+                    step < currentStep ? 'bg-green-500 text-white' :
+                    step === currentStep ? 'bg-primary-600 text-white' :
+                    'bg-gray-200 text-gray-500'
+                  }`}
+                >
+                  {step < currentStep ? '✓' : step}
+                </div>
+                {step < 5 && <div className="w-8 h-1 bg-gray-200 mx-1" />}
               </div>
+            ))}
+          </div>
+
+          {/* Current step form */}
+          <div>
+            <Label htmlFor="current-step">{currentStepData.title} *</Label>
+            {currentStepData.field === 'specificChallenge' || currentStepData.field === 'consequences' ? (
+              <Textarea
+                id="current-step"
+                rows={3}
+                value={problemSteps[currentStepData.field]}
+                onChange={(e) => updateStepField(currentStepData.field, e.target.value)}
+                placeholder={currentStepData.placeholder}
+                className="mt-2"
+              />
+            ) : (
+              <Input
+                id="current-step"
+                value={problemSteps[currentStepData.field]}
+                onChange={(e) => updateStepField(currentStepData.field, e.target.value)}
+                placeholder={currentStepData.placeholder}
+                className="mt-2"
+              />
             )}
             <p className="text-sm text-gray-500 mt-1">
-              Be specific about who experiences this problem and when
+              {currentStepData.placeholder}
             </p>
           </div>
 
+          {/* Step navigation */}
           <div className="flex gap-2">
-            <Button 
-              onClick={handleAnalyze}
-              disabled={problemDescription.trim().length < 10}
-              className="bg-primary-600 hover:bg-primary-700"
-            >
-              <Bot className="h-4 w-4 mr-2" />
-              Analyze with AI
-            </Button>
+            {currentStep > 1 && (
+              <Button variant="outline" onClick={handlePrevStep}>
+                Previous
+              </Button>
+            )}
+            {currentStep < 5 && (
+              <Button 
+                onClick={handleNextStep}
+                disabled={!canProceedToNext(currentStep)}
+                className="bg-primary-600 hover:bg-primary-700"
+              >
+                Next Step
+                <ChevronRight className="h-4 w-4 ml-2" />
+              </Button>
+            )}
+            {currentStep === 5 && allStepsCompleted() && (
+              <Button 
+                onClick={handleAnalyze}
+                className="bg-primary-600 hover:bg-primary-700"
+              >
+                <Bot className="h-4 w-4 mr-2" />
+                Analyze with AI
+              </Button>
+            )}
           </div>
 
           {/* AI Suggestions */}
-          {workflowData.problemStatement?.aiSuggestions && (
+          {(workflowData as any)?.problemStatement?.aiSuggestions && (
             <Card className="bg-blue-50 border-blue-200">
               <CardContent className="pt-4">
                 <div className="flex items-start">
@@ -232,7 +270,7 @@ export function Step1Problem() {
                   <div className="ml-3 flex-1">
                     <h4 className="text-sm font-medium text-blue-900">AI Suggestions</h4>
                     <div className="mt-2 space-y-2">
-                      {workflowData.problemStatement.aiSuggestions.map((suggestion, index) => (
+                      {(workflowData as any).problemStatement.aiSuggestions.map((suggestion: string, index: number) => (
                         <div
                           key={index}
                           className="bg-white rounded border border-blue-200 p-3 cursor-pointer hover:bg-blue-50 transition-colors"
@@ -250,7 +288,7 @@ export function Step1Problem() {
           )}
 
           {/* Refined Problem Statement */}
-          {workflowData.problemStatement?.refined && (
+          {(workflowData as any)?.problemStatement?.refined && (
             <Card className="bg-green-50 border-green-200">
               <CardContent className="pt-4">
                 <div className="flex items-start">
@@ -258,7 +296,7 @@ export function Step1Problem() {
                   <div className="ml-3">
                     <h4 className="text-sm font-medium text-green-900">Refined Problem Statement</h4>
                     <p className="text-sm text-gray-700 mt-1">
-                      {workflowData.problemStatement.refined}
+                      {(workflowData as any).problemStatement.refined}
                     </p>
                   </div>
                 </div>
@@ -274,7 +312,7 @@ export function Step1Problem() {
             </Button>
             <Button
               onClick={handleContinue}
-              disabled={!workflowData.problemStatement?.refined && !problemDescription.trim()}
+              disabled={!(workflowData as any)?.problemStatement?.refined && !allStepsCompleted()}
               className="bg-primary-600 hover:bg-primary-700"
             >
               Continue to Market Research
