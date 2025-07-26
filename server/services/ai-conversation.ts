@@ -17,14 +17,15 @@ const STAGE_DEFINITIONS: Record<KnowledgeGraphStage, StageInfo> = {
   "problem-discovery": {
     title: "Problem Discovery",
     description: "Let's identify the core problem you want to solve",
-    explanation: "This stage helps you clearly define what problem you're trying to solve. A well-defined problem is the foundation of a successful startup.",
+    explanation: "This stage helps you clearly define what problem you're trying to solve. We'll break this down into focused questions to help you articulate your idea clearly.",
     example: "Instead of 'people need better apps', try 'small restaurant owners waste 2 hours daily on manual inventory tracking, leading to 15% food waste'",
     nextStage: "customer-interviews",
     questions: [
-      "What specific problem are you trying to solve?",
-      "Who experiences this problem most?",
-      "How painful is this problem on a scale of 1-10?",
-      "What happens if this problem isn't solved?"
+      "Step 1: What area or industry interests you most? (e.g., education, healthcare, finance, productivity)",
+      "Step 2: Who is your target audience? Be specific about their role, age, or situation.",
+      "Step 3: What specific task or challenge do they struggle with?",
+      "Step 4: How much time or money does this problem cost them?",
+      "Step 5: What happens if this problem continues unsolved?"
     ]
   },
   "customer-interviews": {
@@ -198,21 +199,24 @@ Your personality:
 - Provide examples when useful
 - Be motivating and supportive
 
-IMPORTANT INSTRUCTIONS:
+IMPORTANT INSTRUCTIONS FOR PROBLEM DISCOVERY:
+If this is the Problem Discovery stage, guide users through these 5 specific steps one at a time:
+1. Ask about their area/industry of interest first
+2. Then ask who their target audience is (be specific about role, age, situation)
+3. Then ask what specific task or challenge this audience struggles with
+4. Then ask about the cost (time/money) this problem causes
+5. Finally ask what happens if the problem continues unsolved
+
+For other stages:
 1. If the user has provided detailed, specific information that addresses the key questions for this stage, mark stageComplete as true
 2. Only ask clarifying questions if the user's response is vague or incomplete
 3. When the user provides comprehensive details (names, numbers, specific scenarios), acknowledge their thoroughness and move forward
-4. Use the "Key Questions for this stage" to evaluate if sufficient information has been provided
-5. If stageComplete is true, suggest the next stage and briefly explain what comes next
-6. Don't get stuck asking for more details when the user has already provided sufficient specificity
 
 Stage completion criteria:
-- User has answered the key questions with specific details
-- User has provided concrete examples or scenarios
-- User has given quantifiable information when relevant
-- User demonstrates understanding of the problem/market/solution space
+- For Problem Discovery: All 5 steps have been answered with specific details
+- For other stages: User has answered the key questions with specific details and concrete examples
 
-If the user keeps providing more details or seems frustrated, complete the stage and move forward.
+Don't rush through the steps - take time to get good answers for each one.
 
 Recent conversation:
 ${recentMessages}
