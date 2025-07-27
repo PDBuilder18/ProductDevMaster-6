@@ -94,21 +94,8 @@ export async function aiRateLimitMiddleware(req: Request, res: Response, next: N
 
 // Request validation middleware
 export function validateRequest(req: Request, res: Response, next: NextFunction) {
-  // Skip validation for certain endpoints that don't require request bodies
-  const skipValidationPaths = [
-    '/api/sessions/',
-    '/root-cause',
-    '/existing-solutions',
-    '/customer-profile', 
-    '/use-case',
-    '/product-requirements',
-    '/prioritization'
-  ];
-  
-  const shouldSkip = skipValidationPaths.some(path => req.path.includes(path));
-  
   // Basic request validation
-  if ((req.method === 'POST' || req.method === 'PATCH') && !shouldSkip) {
+  if (req.method === 'POST' || req.method === 'PATCH') {
     if (!req.body || Object.keys(req.body).length === 0) {
       return res.status(400).json({ error: 'Request body is required' });
     }

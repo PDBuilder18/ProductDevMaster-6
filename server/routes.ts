@@ -241,17 +241,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/sessions/:sessionId/root-cause", async (req, res) => {
     try {
       const session = await storage.getSession(req.params.sessionId);
-      if (!session) {
-        return res.status(404).json({ error: "Session not found" });
-      }
-      
       const problemStatement = (session?.data as any)?.problemStatement?.refined || (session?.data as any)?.problemStatement?.original;
       
-      if (!problemStatement) {
-        return res.status(400).json({ error: "No problem statement found. Please complete Step 1 first." });
-      }
-      
-      console.log("Conducting root cause analysis for:", problemStatement);
       const rootCauseAnalysis = await openaiService.conductRootCauseAnalysis(problemStatement);
       
       await storage.updateSession(req.params.sessionId, {
@@ -265,7 +256,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(rootCauseAnalysis);
     } catch (error: any) {
-      console.error("Root cause analysis error:", error);
       res.status(500).json({ error: error.message });
     }
   });
