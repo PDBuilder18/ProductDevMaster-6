@@ -188,6 +188,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Step 1: Problem Conversation
+  app.post("/api/sessions/:sessionId/problem-conversation", async (req, res) => {
+    try {
+      const { question, answer, originalProblem, conversationHistory } = req.body;
+      const conversationResult = await openaiService.handleProblemConversation(
+        question, 
+        answer, 
+        originalProblem, 
+        conversationHistory
+      );
+      
+      const session = await storage.getSession(req.params.sessionId);
+      await storage.updateSession(req.params.sessionId, {
+        data: { 
+          ...(session?.data as any),
+          problemConversation: {
+            history: conversationHistory,
+            lastAnswer: answer,
+            lastQuestion: question
+          }
+        }
+      });
+      
+      res.json(conversationResult);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Step 2: Market Research
   app.post("/api/sessions/:sessionId/market-research", async (req, res) => {
     try {

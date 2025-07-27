@@ -4,14 +4,21 @@ import { useWorkflow } from "@/hooks/use-workflow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
 import { apiRequest } from "@/lib/queryClient";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
-import { Bot, CheckCircle, ArrowRight } from "lucide-react";
+import { Bot, CheckCircle, ArrowRight, MessageCircle, Send } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 interface ProblemAnalysis {
   refined: string;
   aiSuggestions: string[];
+  clarifyingQuestions?: string[];
+}
+
+interface ConversationMessage {
+  type: 'question' | 'answer';
+  content: string;
 }
 
 export function Step1Problem() {
@@ -20,6 +27,9 @@ export function Step1Problem() {
   const [problem, setProblem] = useState(
     (workflowData as any)?.problemStatement?.original || ""
   );
+  const [conversation, setConversation] = useState<ConversationMessage[]>([]);
+  const [currentAnswer, setCurrentAnswer] = useState("");
+  const [isConversationMode, setIsConversationMode] = useState(false);
 
   const analysisMutation = useMutation({
     mutationFn: async (problemText: string) => {
@@ -29,22 +39,78 @@ export function Step1Problem() {
       return res.json() as Promise<ProblemAnalysis>;
     },
     onSuccess: (analysis) => {
-      updateWorkflowData({
-        problemStatement: {
-          original: problem,
-          refined: analysis.refined,
-          aiSuggestions: analysis.aiSuggestions,
-        }
-      });
-      toast({
-        title: "Problem analyzed successfully!",
-        description: "AI has refined your problem statement.",
-      });
+      if (analysis.clarifyingQuestions && analysis.clarifyingQuestions.length > 0) {
+        // Start conversation mode with clarifying questions
+        setIsConversationMode(true);
+        setConversation([{
+          type: 'question',
+          content: analysis.clarifyingQuestions[0]
+        }]);
+      } else {
+        // Direct analysis without questions
+        updateWorkflowData({
+          problemStatement: {
+            original: problem,
+            refined: analysis.refined,
+            aiSuggestions: analysis.aiSuggestions,
+          }
+        });
+        toast({
+          title: "Problem analyzed successfully!",
+          description: "AI has refined your problem statement.",
+        });
+      }
     },
     onError: (error) => {
       toast({
         title: "Analysis failed",
         description: "Failed to analyze problem statement. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const conversationMutation = useMutation({
+    mutationFn: async (data: { question: string; answer: string; originalProblem: string; conversationHistory: ConversationMessage[] }) => {
+      const res = await apiRequest("POST", `/api/sessions/${sessionId}/problem-conversation`, {
+        question: data.question,
+        answer: data.answer,
+        originalProblem: data.originalProblem,
+        conversationHistory: data.conversationHistory
+      });
+      return res.json() as Promise<{ nextQuestion?: string; refinedProblem?: string; isComplete: boolean }>;
+    },
+    onSuccess: (response) => {
+      if (response.nextQuestion) {
+        // Add the answer and next question to conversation
+        setConversation(prev => [
+          ...prev,
+          { type: 'answer', content: currentAnswer },
+          { type: 'question', content: response.nextQuestion }
+        ]);
+      } else if (response.refinedProblem) {
+        // Conversation complete, update problem statement
+        setConversation(prev => [...prev, { type: 'answer', content: currentAnswer }]);
+        setProblem(response.refinedProblem);
+        updateWorkflowData({
+          problemStatement: {
+            original: response.refinedProblem,
+            refined: response.refinedProblem,
+            aiSuggestions: [],
+          }
+        });
+        setIsConversationMode(false);
+        toast({
+          title: "Problem refined through conversation!",
+          description: "Your problem statement has been updated based on the discussion.",
+        });
+      }
+      setCurrentAnswer("");
+    },
+    onError: (error) => {
+      toast({
+        title: "Conversation failed",
+        description: "Failed to process your answer. Please try again.",
         variant: "destructive",
       });
     },
@@ -60,6 +126,25 @@ export function Step1Problem() {
       return;
     }
     analysisMutation.mutate(problem.trim());
+  };
+
+  const handleAnswerSubmit = () => {
+    if (currentAnswer.trim().length < 2) {
+      toast({
+        title: "Answer too short",
+        description: "Please provide a more detailed answer.",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const currentQuestion = conversation[conversation.length - 1]?.content || "";
+    conversationMutation.mutate({
+      question: currentQuestion,
+      answer: currentAnswer.trim(),
+      originalProblem: problem,
+      conversationHistory: conversation
+    });
   };
 
   const handleContinue = () => {
@@ -78,6 +163,10 @@ export function Step1Problem() {
 
   if (analysisMutation.isPending) {
     return <LoadingOverlay message="Analyzing your problem statement..." />;
+  }
+
+  if (conversationMutation.isPending) {
+    return <LoadingOverlay message="Processing your answer..." />;
   }
 
   const analysis = (workflowData as any)?.problemStatement;
@@ -110,7 +199,7 @@ export function Step1Problem() {
             </p>
           </div>
 
-          {!analysis?.refined && (
+          {!analysis?.refined && !isConversationMode && (
             <Button
               onClick={handleAnalyze}
               disabled={problem.trim().length < 10}
@@ -119,6 +208,55 @@ export function Step1Problem() {
               <Bot className="h-4 w-4 mr-2" />
               Analyze Problem with AI
             </Button>
+          )}
+
+          {/* AI Conversation Mode */}
+          {isConversationMode && (
+            <Card className="bg-blue-50 border-blue-200">
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center">
+                  <MessageCircle className="h-5 w-5 text-blue-600 mr-2" />
+                  AI Analysis Conversation
+                </CardTitle>
+                <p className="text-sm text-gray-600">Answer the questions to help refine your problem statement</p>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {/* Conversation History */}
+                <div className="space-y-3 max-h-60 overflow-y-auto">
+                  {conversation.map((message, index) => (
+                    <div key={index} className={`flex ${message.type === 'question' ? 'justify-start' : 'justify-end'}`}>
+                      <div className={`max-w-[80%] p-3 rounded-lg ${
+                        message.type === 'question' 
+                          ? 'bg-blue-100 text-blue-900' 
+                          : 'bg-gray-100 text-gray-900'
+                      }`}>
+                        <p className="text-sm">{message.content}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Current Question Input */}
+                {conversation.length > 0 && conversation[conversation.length - 1]?.type === 'question' && (
+                  <div className="flex gap-2">
+                    <Input
+                      value={currentAnswer}
+                      onChange={(e) => setCurrentAnswer(e.target.value)}
+                      placeholder="Type your answer here..."
+                      onKeyPress={(e) => e.key === 'Enter' && handleAnswerSubmit()}
+                      className="flex-1"
+                    />
+                    <Button
+                      onClick={handleAnswerSubmit}
+                      disabled={currentAnswer.trim().length < 2}
+                      size="sm"
+                    >
+                      <Send className="h-4 w-4" />
+                    </Button>
+                  </div>
+                )}
+              </CardContent>
+            </Card>
           )}
 
           {/* AI Analysis Results */}
@@ -166,7 +304,7 @@ export function Step1Problem() {
           <div className="flex justify-end pt-4">
             <Button
               onClick={handleContinue}
-              disabled={!analysis?.refined}
+              disabled={!analysis?.refined && !isConversationMode}
               className="bg-primary-600 hover:bg-primary-700"
             >
               Continue to Market Research

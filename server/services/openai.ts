@@ -19,7 +19,7 @@ interface ProblemAnalysis {
 }
 
 export class OpenAIService {
-  async analyzeProblemStatement(problemStatement: string): Promise<ProblemAnalysis> {
+  async analyzeProblemStatement(problemStatement: string): Promise<ProblemAnalysis & { clarifyingQuestions?: string[] }> {
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
@@ -31,14 +31,16 @@ export class OpenAIService {
             Respond with JSON in this format:
             {
               "refined": "A clear, specific problem statement",
-              "aiSuggestions": ["Alternative suggestion 1", "Alternative suggestion 2", "Alternative suggestion 3"]
+              "aiSuggestions": ["Alternative suggestion 1", "Alternative suggestion 2", "Alternative suggestion 3"],
+              "clarifyingQuestions": ["Question 1 to understand the problem better", "Question 2 about target audience", "Question 3 about impact"]
             }
             
             Guidelines:
             - Make the refined statement more specific and actionable
             - Identify the target audience clearly
             - Focus on the core pain point
-            - Provide 2-3 alternative suggestions that are more targeted`
+            - Provide 2-3 alternative suggestions that are more targeted
+            - Include 2-3 clarifying questions to help refine the problem further`
           },
           {
             role: "user",
@@ -52,13 +54,77 @@ export class OpenAIService {
       
       return {
         refined: result.refined || problemStatement,
-        aiSuggestions: result.aiSuggestions || []
+        aiSuggestions: result.aiSuggestions || [],
+        clarifyingQuestions: result.clarifyingQuestions || []
       };
     } catch (error) {
       console.error('OpenAI problem analysis failed:', error);
       return {
         refined: problemStatement,
-        aiSuggestions: []
+        aiSuggestions: [],
+        clarifyingQuestions: []
+      };
+    }
+  }
+
+  async handleProblemConversation(
+    question: string, 
+    answer: string, 
+    originalProblem: string, 
+    conversationHistory: Array<{ type: 'question' | 'answer'; content: string }>
+  ): Promise<{ nextQuestion?: string; refinedProblem?: string; isComplete: boolean }> {
+    try {
+      const historyText = conversationHistory.map(msg => 
+        `${msg.type.toUpperCase()}: ${msg.content}`
+      ).join('\n');
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are helping refine a problem statement through conversation. Based on the conversation history and latest answer, decide whether to ask another clarifying question or provide the final refined problem statement.
+
+            Respond with JSON in this format:
+            {
+              "nextQuestion": "Next clarifying question (if more info needed)",
+              "refinedProblem": "Final refined problem statement (if ready to conclude)",
+              "isComplete": true/false
+            }
+
+            Guidelines:
+            - Ask maximum 3-4 questions total
+            - Each question should build on previous answers
+            - When you have enough information, provide the refined problem statement
+            - The refined problem should incorporate insights from all answers`
+          },
+          {
+            role: "user",
+            content: `Original problem: "${originalProblem}"
+            
+Conversation history:
+${historyText}
+
+Latest answer: "${answer}"
+
+Should I ask another question or provide the final refined problem statement?`
+          }
+        ],
+        response_format: { type: "json_object" },
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || "{}");
+      
+      return {
+        nextQuestion: result.nextQuestion,
+        refinedProblem: result.refinedProblem,
+        isComplete: result.isComplete || false
+      };
+    } catch (error) {
+      console.error('OpenAI conversation handling failed:', error);
+      return {
+        refinedProblem: originalProblem,
+        isComplete: true
       };
     }
   }
@@ -530,6 +596,11 @@ export class OpenAIService {
         }
       ];
     }
+  }
+
+  // Alias method for backwards compatibility  
+  async analyzeProblem(problemStatement: string): Promise<ProblemAnalysis & { clarifyingQuestions?: string[] }> {
+    return this.analyzeProblemStatement(problemStatement);
   }
 }
 
