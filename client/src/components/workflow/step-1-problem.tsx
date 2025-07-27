@@ -86,7 +86,7 @@ export function Step1Problem() {
         setConversation(prev => [
           ...prev,
           { type: 'answer', content: currentAnswer },
-          { type: 'question', content: response.nextQuestion }
+          { type: 'question', content: response.nextQuestion! }
         ]);
       } else if (response.refinedProblem) {
         // Conversation complete, update problem statement

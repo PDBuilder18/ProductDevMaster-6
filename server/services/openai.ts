@@ -30,17 +30,16 @@ export class OpenAIService {
             
             Respond with JSON in this format:
             {
-              "refined": "A clear, specific problem statement",
-              "aiSuggestions": ["Alternative suggestion 1", "Alternative suggestion 2", "Alternative suggestion 3"],
-              "clarifyingQuestions": ["Question 1 to understand the problem better", "Question 2 about target audience", "Question 3 about impact"]
+              "refined": "A clear, specific problem statement (only if problem is already detailed enough)",
+              "aiSuggestions": ["Alternative suggestion 1", "Alternative suggestion 2"],
+              "clarifyingQuestions": ["Who specifically faces this problem?", "What exactly do they struggle with?", "How does this impact them?"]
             }
             
             Guidelines:
-            - Make the refined statement more specific and actionable
-            - Identify the target audience clearly
-            - Focus on the core pain point
-            - Provide 2-3 alternative suggestions that are more targeted
-            - Include 2-3 clarifying questions to help refine the problem further`
+            - If the problem statement is vague or needs more detail, provide clarifyingQuestions instead of refined
+            - Only provide refined statement if the problem is already specific and actionable
+            - Always include 2-3 clarifying questions to gather more details
+            - Questions should help identify target audience, specific pain points, and impact`
           },
           {
             role: "user",
