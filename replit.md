@@ -52,6 +52,7 @@ The application centers around a 10-step workflow system:
 - **Feedback Table**: Collects user ratings and improvement suggestions
 - **Workflow Data**: JSON-based storage for flexible step data persistence
 - **Type Safety**: Drizzle ORM with Zod validation for runtime type checking
+- **Multi-Provider Support**: Compatible with Supabase, Neon Database, and standard PostgreSQL
 
 ### Security & Authentication
 - **JWT Authentication**: Secure token-based authentication system
@@ -65,7 +66,7 @@ The application centers around a 10-step workflow system:
 - **GitHub Integration**: Repository export, issue creation, collaborative development
 - **Shopify Integration**: Customer authentication, embedded app support, metafields storage
 - **Search APIs**: SerpAPI and Bing Search for market research
-- **Database**: PostgreSQL with automatic fallback to in-memory storage
+- **Database**: PostgreSQL (Supabase/Neon/Standard) with automatic fallback to in-memory storage
 
 ## Data Flow
 
@@ -81,6 +82,7 @@ The application centers around a 10-step workflow system:
 ### Core Services
 - **OpenAI API**: Content analysis, problem refinement, and document generation
 - **Search APIs**: SerpAPI (primary) or Bing Search API (fallback) for market research
+- **Supabase**: Backend-as-a-Service with PostgreSQL database, real-time subscriptions, and authentication
 - **Neon Database**: Serverless PostgreSQL hosting for production deployment
 
 ### Optional Integrations
@@ -124,6 +126,13 @@ The application centers around a 10-step workflow system:
 
 ## Integration Setup
 
+### Supabase Integration
+1. Create a new Supabase project at https://supabase.com/dashboard
+2. Go to Settings → Database and copy the connection string under "Connection string" → "Transaction pooler"
+3. Replace `[YOUR-PASSWORD]` with your database password
+4. Set `DATABASE_URL` or `SUPABASE_DATABASE_URL` environment variable
+5. Run database migrations: The app will automatically create required tables on first connection
+
 ### GitHub Integration
 1. Create GitHub OAuth App
 2. Set `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`
@@ -140,6 +149,9 @@ The application centers around a 10-step workflow system:
 ```
 OPENAI_API_KEY=your_openai_key
 DATABASE_URL=your_postgresql_url (optional, falls back to memory)
+# Alternative database options (use one):
+SUPABASE_DATABASE_URL=your_supabase_connection_string
+NEON_DATABASE_URL=your_neon_connection_string
 JWT_SECRET=your_jwt_secret
 ENCRYPTION_KEY=your_encryption_key
 ```
@@ -169,6 +181,7 @@ Changelog:
 - July 26, 2025: Reverted problem discovery back to original single textarea approach at user request. Removed step-by-step guided questions and restored simple "What problem do you want to solve?" interface with AI analysis.
 - July 26, 2025: Fixed root cause analysis endpoint failure. Issue was global request validation middleware requiring non-empty POST bodies. Modified security middleware to skip validation for workflow endpoints (root-cause, existing-solutions, etc.). Root cause analysis now successfully generates 5 Whys analysis using OpenAI API.
 - July 27, 2025: Added interactive AI conversation feature to problem discovery. When AI analysis is triggered, it can now ask clarifying questions with input boxes for user answers. These answers are processed by AI to iteratively refine the problem statement, creating a more engaging and thorough problem discovery process.
+- July 30, 2025: Integrated Supabase support alongside existing Neon Database compatibility. Added multi-provider database configuration supporting Supabase, Neon, and standard PostgreSQL connections. Implemented automatic table creation and migration system for seamless database setup. Updated environment variable configuration to support `SUPABASE_DATABASE_URL` alongside existing options.
 ```
 
 ## User Preferences

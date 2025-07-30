@@ -28,5 +28,15 @@
     "data": {},
     "createdAt": "2025-07-30T05:26:33.449Z",
     "updatedAt": "2025-07-30T05:26:33.449Z"
+  },
+  {
+    "id": 4,
+    "sessionId": "00JlQDA6iehFRiHbgtgTZ",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-30T05:53:36.876Z",
+    "updatedAt": "2025-07-30T05:53:36.876Z"
   }
 ]

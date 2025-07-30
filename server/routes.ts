@@ -14,7 +14,9 @@ import {
   icpSchema,
   useCaseSchema,
   productRequirementsSchema,
-  prioritizationSchema
+  prioritizationSchema,
+  type KnowledgeGraphStage,
+  type ConversationMessage
 } from "@shared/schema";
 import { openaiService } from "./services/openai";
 import { searchService } from "./services/search";
@@ -42,7 +44,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: "Session not found" });
       }
       res.json(session);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -52,7 +54,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const updates = req.body;
       const session = await storage.updateSession(req.params.sessionId, updates);
       res.json(session);
-    } catch (error) {
+    } catch (error: any) {
       res.status(400).json({ error: error.message });
     }
   });
@@ -71,7 +73,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const aiResponse = await aiConversationService.generateResponse(
         message,
         session.currentStage as KnowledgeGraphStage,
-        session.conversationHistory || [],
+        session.conversationHistory as ConversationMessage[] || [],
         session.data
       );
 
@@ -291,7 +293,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       res.json(existingSolutions);
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -410,7 +412,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
       
       res.json({ downloadUrl: document.url, filename: document.filename });
-    } catch (error) {
+    } catch (error: any) {
       res.status(500).json({ error: error.message });
     }
   });
@@ -433,7 +435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       
       res.json(feedback);
-    } catch (error) {
+    } catch (error: any) {
       res.status(400).json({ error: error.message });
     }
   });
@@ -499,6 +501,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           github: config.github.enabled,
           shopify: config.shopify.enabled,
           search: config.search.enabled,
+        },
+        database: {
+          connected: dbHealth,
+          provider: config.database.provider || 'memory',
+          type: config.database.type,
         },
         missing: validation.missing,
         version: process.env.npm_package_version || '1.0.0',

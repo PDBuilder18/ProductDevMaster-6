@@ -30,6 +30,7 @@ export interface IntegrationConfig {
   database: {
     url?: string;
     type: 'memory' | 'postgresql';
+    provider?: 'supabase' | 'neon' | 'postgresql';
   };
 }
 
@@ -63,8 +64,11 @@ export function getIntegrationConfig(): IntegrationConfig {
       sessionDuration: process.env.SESSION_DURATION || '7d',
     },
     database: {
-      url: process.env.DATABASE_URL || process.env.NEON_DATABASE_URL,
-      type: (process.env.DATABASE_URL || process.env.NEON_DATABASE_URL) ? 'postgresql' : 'memory',
+      url: process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || process.env.SUPABASE_DATABASE_URL,
+      type: (process.env.DATABASE_URL || process.env.NEON_DATABASE_URL || process.env.SUPABASE_DATABASE_URL) ? 'postgresql' : 'memory',
+      provider: process.env.DATABASE_URL?.includes('supabase.co') ? 'supabase' : 
+                process.env.SUPABASE_DATABASE_URL ? 'supabase' :
+                process.env.NEON_DATABASE_URL ? 'neon' : 'postgresql',
     },
   };
 }

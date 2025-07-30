@@ -15,6 +15,11 @@ interface HealthData {
     shopify: boolean;
     search: boolean;
   };
+  database: {
+    connected: boolean;
+    provider: string;
+    type: string;
+  };
   missing: string[];
   version: string;
 }
@@ -115,7 +120,9 @@ export default function AdminPage() {
                 <div className="flex items-center space-x-2 mt-1">
                   <div className={`w-2 h-2 rounded-full ${health?.services.database ? 'bg-green-500' : 'bg-yellow-500'}`} />
                   <span className="text-sm font-medium">
-                    {health?.services.database ? 'Connected' : 'Memory Only'}
+                    {health?.database?.provider === 'supabase' ? 'Supabase' :
+                     health?.database?.provider === 'neon' ? 'Neon DB' :
+                     health?.services.database ? 'PostgreSQL' : 'Memory Only'}
                   </span>
                 </div>
               </div>

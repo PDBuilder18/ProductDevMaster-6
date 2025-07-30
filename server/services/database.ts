@@ -1,8 +1,9 @@
 import { drizzle } from 'drizzle-orm/neon-http';
 import { neon } from '@neondatabase/serverless';
 import { sessions, feedback, type Session, type InsertSession, type InsertFeedback, type Feedback } from '@shared/schema';
-import { eq, and } from 'drizzle-orm';
+import { eq, and, desc } from 'drizzle-orm';
 import { IStorage } from '../storage';
+import { ensureTablesExist } from '../migrations/migrate';
 
 export class DatabaseStorage implements IStorage {
   private db: ReturnType<typeof drizzle>;
@@ -10,6 +11,9 @@ export class DatabaseStorage implements IStorage {
   constructor(connectionString: string) {
     const sql = neon(connectionString);
     this.db = drizzle(sql);
+    
+    // Ensure tables exist (important for Supabase)
+    ensureTablesExist(connectionString).catch(console.warn);
   }
 
   async getSession(sessionId: string): Promise<Session | undefined> {
@@ -80,6 +84,20 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('Database error creating feedback:', error);
       throw new Error('Failed to create feedback');
+    }
+  }
+
+  async getAllFeedback(): Promise<Feedback[]> {
+    try {
+      const result = await this.db
+        .select()
+        .from(feedback)
+        .orderBy(desc(feedback.createdAt));
+
+      return result;
+    } catch (error) {
+      console.error('Database error getting all feedback:', error);
+      return [];
     }
   }
 
@@ -170,10 +188,21 @@ export class DatabaseStorage implements IStorage {
 
 // Factory function to create storage based on environment
 export async function createStorage(): Promise<IStorage> {
-  const databaseUrl = process.env.DATABASE_URL || process.env.NEON_DATABASE_URL;
+  // Support both Neon and Supabase database URLs
+  const databaseUrl = process.env.DATABASE_URL || 
+                      process.env.NEON_DATABASE_URL || 
+                      process.env.SUPABASE_DATABASE_URL;
   
   if (databaseUrl) {
-    console.log('Using database storage (PostgreSQL)');
+    // Detect database provider for logging
+    let provider = 'PostgreSQL';
+    if (databaseUrl.includes('neon.tech')) {
+      provider = 'Neon Database';
+    } else if (databaseUrl.includes('supabase.co')) {
+      provider = 'Supabase';
+    }
+    
+    console.log(`Using database storage (${provider})`);
     return new DatabaseStorage(databaseUrl);
   } else {
     console.log('Using in-memory storage (development mode)');
