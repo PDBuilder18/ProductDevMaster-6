@@ -8,5 +8,25 @@
     "data": {},
     "createdAt": "2025-07-30T03:40:41.081Z",
     "updatedAt": "2025-07-30T03:40:41.081Z"
+  },
+  {
+    "id": 2,
+    "sessionId": "ST1u9GwANtp2EL9avmLVo",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-30T05:26:30.543Z",
+    "updatedAt": "2025-07-30T05:26:30.543Z"
+  },
+  {
+    "id": 3,
+    "sessionId": "XIJ7oduANzF3WpcuXN3GU",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-30T05:26:33.449Z",
+    "updatedAt": "2025-07-30T05:26:33.449Z"
   }
 ]
