@@ -94,9 +94,20 @@ export async function aiRateLimitMiddleware(req: Request, res: Response, next: N
 
 // Request validation middleware
 export function validateRequest(req: Request, res: Response, next: NextFunction) {
+  // Skip validation for workflow endpoints that don't require body data
+  const workflowEndpoints = [
+    '/root-cause',
+    '/existing-solutions', 
+    '/icp',
+    '/use-case',
+    '/requirements'
+  ];
+  
+  const isWorkflowEndpoint = workflowEndpoints.some(endpoint => req.path.includes(endpoint));
+  
   // Basic request validation
   if (req.method === 'POST' || req.method === 'PATCH') {
-    if (!req.body || Object.keys(req.body).length === 0) {
+    if (!isWorkflowEndpoint && (!req.body || Object.keys(req.body).length === 0)) {
       return res.status(400).json({ error: 'Request body is required' });
     }
   }
