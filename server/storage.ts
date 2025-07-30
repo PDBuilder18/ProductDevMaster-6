@@ -85,5 +85,6 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Simplified storage - just use MemStorage for now to avoid circular imports
-export const storage = new MemStorage();
+// Use persistent storage to maintain feedback data across restarts
+import { PersistentMemStorage } from './persistent-storage';
+export const storage = new PersistentMemStorage();
