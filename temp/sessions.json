@@ -38,5 +38,25 @@
     "data": {},
     "createdAt": "2025-07-30T05:53:36.876Z",
     "updatedAt": "2025-07-30T05:53:36.876Z"
+  },
+  {
+    "id": 5,
+    "sessionId": "test-supabase-connection",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-30T06:22:47.174Z",
+    "updatedAt": "2025-07-30T06:22:47.175Z"
+  },
+  {
+    "id": 6,
+    "sessionId": "Oyx528eFB0kWBIqsiLshQ",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-30T06:23:05.839Z",
+    "updatedAt": "2025-07-30T06:23:05.839Z"
   }
 ]
