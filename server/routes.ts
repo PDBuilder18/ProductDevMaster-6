@@ -438,6 +438,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all feedback for admin view
+  app.get("/api/feedback", async (req, res) => {
+    try {
+      const allFeedback = await storage.getAllFeedback();
+      res.json(allFeedback);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Integration status endpoint
   app.get("/api/integrations/status", async (req, res) => {
     try {

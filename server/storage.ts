@@ -9,6 +9,7 @@ export interface IStorage {
   
   // Feedback
   createFeedback(feedback: InsertFeedback): Promise<Feedback>;
+  getAllFeedback(): Promise<Feedback[]>;
   
   // Health check
   healthCheck?(): Promise<boolean>;
@@ -73,6 +74,10 @@ export class MemStorage implements IStorage {
     };
     this.feedbacks.set(feedback.id, feedback);
     return feedback;
+  }
+
+  async getAllFeedback(): Promise<Feedback[]> {
+    return Array.from(this.feedbacks.values()).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
   async healthCheck(): Promise<boolean> {
