@@ -9,11 +9,19 @@ export class DatabaseStorage implements IStorage {
   private db: ReturnType<typeof drizzle>;
 
   constructor(connectionString: string) {
-    const sql = neon(connectionString);
+    // Handle Supabase URLs that may have special characters in hostname
+    let fixedConnectionString = connectionString;
+    
+    // Fix hostname with # character by properly URL encoding just the hostname part
+    if (connectionString.includes('@#')) {
+      fixedConnectionString = connectionString.replace('@#', '@%23');
+    }
+    
+    const sql = neon(fixedConnectionString);
     this.db = drizzle(sql);
     
     // Ensure tables exist (important for Supabase)
-    ensureTablesExist(connectionString).catch(console.warn);
+    ensureTablesExist(fixedConnectionString).catch(console.warn);
   }
 
   async getSession(sessionId: string): Promise<Session | undefined> {

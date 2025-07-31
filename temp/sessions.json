@@ -12,12 +12,362 @@
   {
     "id": 2,
     "sessionId": "ST1u9GwANtp2EL9avmLVo",
-    "currentStage": "problem-discovery",
-    "completedStages": [],
+    "currentStage": "feedback",
+    "completedStages": [
+      "problem-analysis",
+      "market-research",
+      "root-cause-analysis",
+      "existing-solutions",
+      "customer-profile",
+      "use-case-definition",
+      "product-requirements",
+      "prioritization",
+      "export",
+      "feedback"
+    ],
     "conversationHistory": [],
-    "data": {},
+    "data": {
+      "problemStatement": {
+        "original": "Computer science graduate students who work full-time struggle to balance their study time with their work responsibilities, often missing important academic deadlines such as assignments, projects, and exam preparations. The pressure of completing work projects on time significantly interferes with their ability to manage academic tasks effectively.",
+        "refined": "Computer science graduate students who work full-time struggle to balance their study time with their work responsibilities, often missing important academic deadlines such as assignments, projects, and exam preparations. The pressure of completing work projects on time significantly interferes with their ability to manage academic tasks effectively.",
+        "aiSuggestions": []
+      },
+      "marketResearch": {
+        "permission": true,
+        "existingData": "",
+        "findings": {
+          "marketSize": "The global online education market, which includes digital solutions for academic management, was valued at approximately $250 billion in 2021. It is projected to grow to $585 billion by 2027, at a CAGR of 13.2%. The Total Addressable Market (TAM) for solutions targeting work-study balance for graduate students is estimated to be roughly $10 billion when factoring in the specific subset of working professionals engaging in continuous education.",
+          "competitors": [
+            "Coursera: Offers flexible, high-quality online courses and degree programs. Pricing varies from free to around $400 for professional certificates. Pros: Wide range of courses, respected partnerships with universities; Cons: Not specifically tailored to full-time working students' needs beyond flexible scheduling.",
+            "Skillshare: Provides on-demand classes with a subscription model ($168 annually). Pros: Wide variety of short format classes, flexible learning; Cons: Limited focus on higher-level academic work and lacks structured program guidance.",
+            "Google Calendar integration with apps like Evernote: Helps students organize their schedules with reminders and note-taking features. Pros: Highly customizable and integrates with a wide array of tools, free services for basic use; Cons: Requires manual setup and management, which can be time-intensive for users seeking automated solutions."
+          ],
+          "trends": [
+            "Remote Work and Study Integration: The rise of remote work (67% of professionals working remotely at least once per week as of 2023) has increased the demand for tools that integrate work and study schedules. Platforms that help segment time effectively are gaining traction.",
+            "Increased Adoption of AI Scheduling Tools: With AI-powered scheduling features, such services are forecasted to see a 15% growth rate annually, assisting in automating task reminders and optimizing time management.",
+            "Growing Desire for Micro-Credentialing: As professionals seek to enhance their qualifications whilst working, there is a trend towards shorter, stackable certifications, expected to grow by 21% annually."
+          ],
+          "confidence": 0.8
+        }
+      },
+      "rootCause": {
+        "causes": [
+          {
+            "level": 1,
+            "question": "Why do computer science graduate students struggle to balance their study time with work responsibilities?",
+            "answer": "Because they work full-time while also having academic commitments."
+          },
+          {
+            "level": 2,
+            "question": "Why does working full-time affect their ability to manage academic tasks effectively?",
+            "answer": "Because the demands of completing work projects on time consume a significant portion of their available time and mental resources."
+          },
+          {
+            "level": 3,
+            "question": "Why do work projects consume so much time and mental resources?",
+            "answer": "Because work projects often have tight deadlines and require extensive problem-solving and focus, leaving limited time for students to engage with their studies."
+          },
+          {
+            "level": 4,
+            "question": "Why are work projects often high-pressure with tight deadlines?",
+            "answer": "Because the nature of the IT industry is fast-paced, and companies prioritize quick delivery over employees' work-life balance."
+          },
+          {
+            "level": 5,
+            "question": "Why does the IT industry prioritize quick delivery over work-life balance?",
+            "answer": "Because there's a competitive market pressure that drives companies to maintain a fast turnaround to satisfy client demands and stay ahead in the industry."
+          }
+        ],
+        "primaryCause": "The fundamental root cause identified is the competitive nature of the IT industry, which prioritizes rapid project delivery over employees' work-life balance, making it difficult for students to allocate adequate time and focus for their academic studies."
+      },
+      "existingSolutions": {
+        "solutions": [
+          {
+            "name": "Research Framework",
+            "description": "Use this framework to identify existing solutions in your market",
+            "pros": [
+              "Systematic approach to competitive analysis",
+              "Helps identify market gaps and opportunities",
+              "Provides baseline for feature comparison"
+            ],
+            "cons": [
+              "Requires manual research effort",
+              "May miss newer or niche solutions",
+              "Analysis quality depends on research depth"
+            ],
+            "pricing": "Research tools: G2 ($), Crunchbase ($), industry reports ($$)",
+            "targetAudience": "Entrepreneurs conducting market validation"
+          }
+        ],
+        "gaps": [
+          "Lack of platforms specifically tailored to the needs of full-time working computer science graduate students to help manage their study schedules alongside work commitments.",
+          "Absence of AI-driven tools designed to predict and prioritize academic deadlines based on the student's current workload and work deadlines.",
+          "Insufficient mobile applications that offer flexible learning modules accessible during short breaks or commutes tailored specifically for computer science courses."
+        ]
+      },
+      "icp": {
+        "name": "Time-Strapped Tech Professional",
+        "description": "A computer science graduate student who works full-time in a demanding tech industry job, often finding themselves overworked and lacking the time management skills needed to balance both work and academics.",
+        "demographics": {
+          "age": "26-32",
+          "jobRole": "Software Developer",
+          "income": "$75,000 - $90,000",
+          "location": "Silicon Valley, CA"
+        },
+        "psychographics": {
+          "goals": [
+            "Complete graduate studies with a high GPA",
+            "Advance to a senior developer role",
+            "Maintain a healthy work-study-life balance"
+          ],
+          "frustrations": [
+            "Inability to allocate sufficient time for study due to work commitments",
+            "Pressure from tight work deadlines",
+            "Missing academic deadlines resulting in stress"
+          ],
+          "values": [
+            "Career and academic success",
+            "Efficiency and time management",
+            "High quality in both professional and academic tasks"
+          ]
+        }
+      },
+      "useCase": {
+        "narrative": "It’s mid-February, 8:45 AM, and Emma Johnson, a 28-year-old software developer in Silicon Valley, is sitting at her desk in the bustling office of Tech Innovate Group. Emma is a time-strapped tech professional and a second-year graduate student in computer science. She’s stressed, feeling the familiar weight of needing to excel in her demanding job while also managing her academic responsibilities. Her morning coffee sits untouched as she stares at her packed schedule on her laptop screen: back-to-back work meetings, two project deadlines by Friday, and three upcoming assignment submissions for her Machine Learning course, due by week’s end. Emma is determined to maintain her role as a rising talent in her company and secure a senior developer position by next year. However, missing academic deadlines could jeopardize her GPA and long-term goals. Her company recently introduced “WorkView Pro,” a productivity and scheduling app that integrates with her existing tools, promising to help balance her commitments. She hopes it will finally allow her to manage her workload efficiently.",
+        "steps": [
+          {
+            "step": 1,
+            "action": "At 9:00 AM, Emma logs into WorkView Pro, accessing it through her company’s online portal on her laptop. She navigates to the dashboard that displays both her work and academic calendar synced into one view.",
+            "outcome": "Emma reviews a consolidated schedule, instantly seeing conflicts between her work meetings and study slots. Visually overwhelmed, she experiences a momentary surge of anxiety seeing her commitments laid out."
+          },
+          {
+            "step": 2,
+            "action": "She clicks on the ‘Optimize Schedule’ button. The system analyzes her calendar, realigning her responsibilities to maximize study periods in between work commitments.",
+            "outcome": "Within seconds, the app suggests a more balanced schedule inserting flexible study blocks over her lunch breaks and reallocating less urgent tasks. Emma breathes a relief seeing potential time slots for study without affecting her meeting time."
+          },
+          {
+            "step": 3,
+            "action": "Emma notes a pop-up alert about an upcoming team brainstorming session conflicting with her intended study period. She opens an in-app messenger to reschedule the session with Maria, her project lead.",
+            "outcome": "After a quick chat, Maria agrees to shift the meeting by providing the rationale of need. Emma feels a sense of accomplishment and reduced stress as this collaboration lightens her study load."
+          },
+          {
+            "step": 4,
+            "action": "Using WorkView Pro’s integration with her email and task manager, Emma clicks on her Machine Learning assignment link directing her to the university portal where she inputs the due dates.",
+            "outcome": "The app registers these deadlines, sends reminders, and color-codes assignments by urgency. Emma finds comfort in knowing she won’t miss important due dates, thanks to frequent nudges."
+          },
+          {
+            "step": 5,
+            "action": "Emma tackles her to-do list, focusing on coding tasks for a major work project, and uses the Pomodoro timer function on WorkView Pro to maintain productivity intervals.",
+            "outcome": "The structure allows Emma periods of deep focus and scheduled breaks. She completes more work in less time, leading to a notable decrease in her stress levels and an increase in output quality."
+          },
+          {
+            "step": 6,
+            "action": "At 12:30 PM, Emma navigates to the 'Analysis Reports' tab, reviewing the week's productivity stats that measure task completion rates and efficiency metrics.",
+            "outcome": "She observes a 20% improvement due to active re-prioritization. Satisfaction fills her as these metrics mirror her efficient time usage, aligning with her career goals of optimized work performance."
+          },
+          {
+            "step": 7,
+            "action": "Receiving a slack notification, Emma discusses with her teammate Jason how to merge project work without delaying her study time later in the afternoons. They explore workload sharing options.",
+            "outcome": "They agree to divide the work into manageable chunks, each taking complementary parts that fit their personal schedules. Emma feels supported, enhancing team-wide productivity."
+          },
+          {
+            "step": 8,
+            "action": "Post-lunch, Emma uses the Focus Mode on WorkView Pro to block notifications that disrupt her concentration during an intensive study period.",
+            "outcome": "She successfully absorbs complex concepts for her Machine Learning course, realizing the benefit of uninterrupted study time reflected in her notes clarity."
+          },
+          {
+            "step": 9,
+            "action": "WorkView Pro identifies spare time at 4 PM, suggesting Emma take a quick 'Wellness Break' from its suggestions based on her fatigue levels and heart rate integrated from her smartwatch.",
+            "outcome": "Emma resists at first but then selects the '5-min Yoga' video. Physically rejuvenated, she returns revived to tackle the end of the day's tasks."
+          },
+          {
+            "step": 10,
+            "action": "Ending her day, Emma sets up her next week’s schedule with recurring tasks straight from WorkView Pro’s forecasting feature that predicts work-study demands.",
+            "outcome": "Anticipating future workload distribution ensures she avoids time-crunch scenarios. Emma feels more in control of her hybrid lifestyle, with both immediate relief and long-term satisfaction."
+          }
+        ]
+      },
+      "productRequirements": {
+        "features": [
+          {
+            "name": "Integrated Calendar Sync",
+            "description": "Enable users to sync both work and academic calendars into a single unified view on the dashboard. Ensure real-time updates and highlight conflicting commitments to aid users in managing their schedules efficiently.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Schedule Optimization",
+            "description": "Provide an 'Optimize Schedule' functionality where the system analyzes user’s calendar and suggests reallocation of time blocks to enhance efficiency and ensure balanced time distribution between work and study commitments.",
+            "priority": "must-have"
+          },
+          {
+            "name": "In-App Communication",
+            "description": "Integrate an in-app messenger allowing users to negotiate schedule changes directly with colleagues or managers, aiding in conflict resolution and facilitating collaborative adjustments.",
+            "priority": "should-have"
+          },
+          {
+            "name": "Task and Deadline Management",
+            "description": "Automatically integrate academic and professional task links and due dates, enabling users to track deadlines. This feature should include color-coding tasks by urgency and sending timely reminders to mitigate the risk of overlooked deadlines.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Pomodoro Timer",
+            "description": "Incorporate a Pomodoro timer feature to support productivity through structured work intervals, helping users manage their time efficiently and improve focus during task execution.",
+            "priority": "should-have"
+          },
+          {
+            "name": "Productivity Analytics",
+            "description": "Offer analytics reports that provide insights into task completion rates and efficiency metrics, helping users assess performance trends and make informed decisions about time management strategies.",
+            "priority": "could-have"
+          },
+          {
+            "name": "Focus Mode",
+            "description": "Provide a feature to block non-essential notifications for set periods, enhancing user concentration during work or study sessions, and optionally integrating with external tools like smartwatches to monitor fatigue.",
+            "priority": "should-have"
+          },
+          {
+            "name": "Wellness Break Suggestions",
+            "description": "Automatically recommend wellness breaks based on user data inputs such as fatigue levels and health metrics gathered from wearable integrations. Include a variety of brief wellness activities like yoga or meditation.",
+            "priority": "could-have"
+          },
+          {
+            "name": "Predictive Scheduling",
+            "description": "Implement a forecasting feature that predicts future workload distribution and suggests optimal scheduling for tasks based on historical data, assisting users in proactive time management.",
+            "priority": "must-have"
+          }
+        ],
+        "functions": [
+          "Sync calendars and display conflicts",
+          "Enable communication for rescheduling meetings",
+          "Track tasks and deadlines with reminders",
+          "Provide productivity insights and focus tools"
+        ],
+        "constraints": [
+          "Must integrate seamlessly with enterprise and academic calendars",
+          "Should comply with data protection and privacy regulations",
+          "Limited development time for full feature integration",
+          "Budget constraints for initial development phase"
+        ]
+      },
+      "prioritization": {
+        "method": "RICE",
+        "features": [
+          {
+            "name": "Integrated Calendar Sync",
+            "description": "Enable users to sync both work and academic calendars into a single unified view on the dashboard. Ensure real-time updates and highlight conflicting commitments to aid users in managing their schedules efficiently.",
+            "reach": 9,
+            "impact": 9,
+            "confidence": 0.9,
+            "effort": 7,
+            "ease": 4,
+            "score": 10.35,
+            "priority": "must-have"
+          },
+          {
+            "name": "Task and Deadline Management",
+            "description": "Automatically integrate academic and professional task links and due dates, enabling users to track deadlines. This feature should include color-coding tasks by urgency and sending timely reminders to mitigate the risk of overlooked deadlines.",
+            "reach": 9,
+            "impact": 10,
+            "confidence": 0.85,
+            "effort": 8,
+            "ease": 3,
+            "score": 9.56,
+            "priority": "must-have"
+          },
+          {
+            "name": "Focus Mode",
+            "description": "Provide a feature to block non-essential notifications for set periods, enhancing user concentration during work or study sessions, and optionally integrating with external tools like smartwatches to monitor fatigue.",
+            "reach": 8,
+            "impact": 7,
+            "confidence": 0.75,
+            "effort": 5,
+            "ease": 6,
+            "score": 8.4,
+            "priority": "should-have"
+          },
+          {
+            "name": "Pomodoro Timer",
+            "description": "Incorporate a Pomodoro timer feature to support productivity through structured work intervals, helping users manage their time efficiently and improve focus during task execution.",
+            "reach": 6,
+            "impact": 6,
+            "confidence": 0.9,
+            "effort": 4,
+            "ease": 7,
+            "score": 8.1,
+            "priority": "should-have"
+          },
+          {
+            "name": "In-App Communication",
+            "description": "Integrate an in-app messenger allowing users to negotiate schedule changes directly with colleagues or managers, aiding in conflict resolution and facilitating collaborative adjustments.",
+            "reach": 7,
+            "impact": 7,
+            "confidence": 0.7,
+            "effort": 6,
+            "ease": 5,
+            "score": 5.72,
+            "priority": "should-have"
+          },
+          {
+            "name": "Schedule Optimization",
+            "description": "Provide an 'Optimize Schedule' functionality where the system analyzes user’s calendar and suggests reallocation of time blocks to enhance efficiency and ensure balanced time distribution between work and study commitments.",
+            "reach": 8,
+            "impact": 8,
+            "confidence": 0.8,
+            "effort": 9,
+            "ease": 3,
+            "score": 5.69,
+            "priority": "must-have"
+          },
+          {
+            "name": "Predictive Scheduling",
+            "description": "Implement a forecasting feature that predicts future workload distribution and suggests optimal scheduling for tasks based on historical data, assisting users in proactive time management.",
+            "reach": 7,
+            "impact": 8,
+            "confidence": 0.8,
+            "effort": 9,
+            "ease": 3,
+            "score": 4.97,
+            "priority": "must-have"
+          },
+          {
+            "name": "Wellness Break Suggestions",
+            "description": "Automatically recommend wellness breaks based on user data inputs such as fatigue levels and health metrics gathered from wearable integrations. Include a variety of brief wellness activities like yoga or meditation.",
+            "reach": 5,
+            "impact": 6,
+            "confidence": 0.6,
+            "effort": 6,
+            "ease": 5,
+            "score": 3,
+            "priority": "could-have"
+          },
+          {
+            "name": "Productivity Analytics",
+            "description": "Offer analytics reports that provide insights into task completion rates and efficiency metrics, helping users assess performance trends and make informed decisions about time management strategies.",
+            "reach": 5,
+            "impact": 5,
+            "confidence": 0.7,
+            "effort": 7,
+            "ease": 4,
+            "score": 2.5,
+            "priority": "could-have"
+          }
+        ]
+      }
+    },
     "createdAt": "2025-07-30T05:26:30.543Z",
-    "updatedAt": "2025-07-30T05:26:30.543Z"
+    "updatedAt": "2025-07-31T01:47:07.475Z",
+    "currentStep": 10,
+    "completedSteps": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10
+    ]
   },
   {
     "id": 3,

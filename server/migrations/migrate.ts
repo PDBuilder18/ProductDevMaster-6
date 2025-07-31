@@ -7,7 +7,15 @@ export async function runMigrations(connectionString: string) {
   try {
     console.log('Starting database migrations...');
     
-    const sql = neon(connectionString);
+    // Handle Supabase URLs that may have special characters in hostname
+    let fixedConnectionString = connectionString;
+    
+    // Fix hostname with # character by properly URL encoding just the hostname part
+    if (connectionString.includes('@#')) {
+      fixedConnectionString = connectionString.replace('@#', '@%23');
+    }
+    
+    const sql = neon(fixedConnectionString);
     const db = drizzle(sql);
 
     // Create tables if they don't exist

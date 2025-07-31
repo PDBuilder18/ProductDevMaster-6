@@ -85,6 +85,37 @@ export class MemStorage implements IStorage {
   }
 }
 
-// Use persistent storage to maintain feedback data across restarts
-import { PersistentMemStorage } from './persistent-storage';
-export const storage = new PersistentMemStorage();
+// Database configuration with robust Supabase support
+import { PersistentMemStorage } from './persistent-storage.js';
+import { SupabaseStorage } from './services/supabase-connection.js';
+import { DatabaseStorage } from './services/database.js';
+
+let storage: IStorage;
+
+if (process.env.DATABASE_URL) {
+  const connectionString = process.env.DATABASE_URL;
+  
+  try {
+    // Check if this is a Supabase URL (has supabase.com in hostname)
+    if (connectionString.includes('supabase.com') || connectionString.includes('@#')) {
+      console.log('Detected Supabase connection, using specialized handler...');
+      storage = new SupabaseStorage(connectionString);
+      console.log('Using Supabase database storage');
+    } else {
+      // Standard PostgreSQL/Neon connection
+      console.log('Using standard PostgreSQL connection...');
+      storage = new DatabaseStorage(connectionString);
+      console.log('Using standard database storage');
+    }
+  } catch (error) {
+    console.error('Database connection failed, falling back to memory storage:', error);
+    storage = new PersistentMemStorage();
+    console.log('Using persistent memory storage (database connection failed)');
+  }
+} else {
+  // No database configured
+  storage = new PersistentMemStorage();
+  console.log('Using persistent memory storage (no database configured)');
+}
+
+export { storage };
