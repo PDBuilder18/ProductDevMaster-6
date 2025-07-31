@@ -9,7 +9,9 @@ import { IStorage, MemStorage } from '../storage';
  */
 function createSupabaseConnection(connectionString: string) {
   // Handle various Supabase URL formats
-  let cleanUrl = connectionString;
+  let cleanUrl = connectionString.trim();
+  
+  console.log('Processing Supabase connection string...');
   
   // Fix common Supabase URL issues
   if (cleanUrl.includes('@#')) {
@@ -18,22 +20,28 @@ function createSupabaseConnection(connectionString: string) {
     cleanUrl = cleanUrl.replace('#', '%23');
   }
   
-  // Alternative approach: manually construct a clean URL
+  // Try to parse and fix password encoding issues
   try {
-    // Try the cleaned URL first
+    const url = new URL(cleanUrl);
+    console.log('Connecting to Supabase database:', url.hostname);
+    
+    // Test if URL parsing succeeded
     const sql = neon(cleanUrl);
     return drizzle(sql);
   } catch (error) {
-    console.warn('Standard connection failed, trying manual URL construction:', error);
+    console.warn('URL parsing failed, trying manual reconstruction:', error);
     
     // Extract components manually for problematic URLs
-    const match = connectionString.match(/postgresql:\/\/([^:]+):([^@]+)@([^:]+):(\d+)\/(.+)/);
+    const match = connectionString.match(/postgresql:\/\/([^:]+):([^@]+)@([^:\/]+):(\d+)\/(.+)/);
     if (match) {
       const [, user, password, host, port, database] = match;
       
-      // Construct a clean URL
-      const reconstructedUrl = `postgresql://${user}:${encodeURIComponent(password)}@${encodeURIComponent(host)}:${port}/${database}`;
-      console.log('Trying reconstructed URL...');
+      // Remove any # and @ characters from hostname that might be leftover from password parsing
+      const cleanHost = host.replace(/^#*@*/, '');
+      
+      // Construct a clean URL with properly encoded password
+      const reconstructedUrl = `postgresql://${user}:${encodeURIComponent(password)}@${cleanHost}:${port}/${database}`;
+      console.log('Trying reconstructed URL with cleaned hostname:', cleanHost);
       
       const sql = neon(reconstructedUrl);
       return drizzle(sql);

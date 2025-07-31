@@ -390,14 +390,14 @@
     "updatedAt": "2025-07-30T05:53:36.876Z"
   },
   {
-    "id": 5,
+    "id": 10,
     "sessionId": "test-supabase-connection",
     "currentStage": "problem-discovery",
     "completedStages": [],
     "conversationHistory": [],
     "data": {},
-    "createdAt": "2025-07-30T06:22:47.174Z",
-    "updatedAt": "2025-07-30T06:22:47.175Z"
+    "createdAt": "2025-07-31T02:46:29.051Z",
+    "updatedAt": "2025-07-31T02:46:29.051Z"
   },
   {
     "id": 6,
@@ -438,5 +438,27 @@
     "data": {},
     "createdAt": "2025-07-31T02:11:33.386Z",
     "updatedAt": "2025-07-31T02:11:33.386Z"
+  },
+  {
+    "id": 11,
+    "sessionId": "final-test-session",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {
+      "testMessage": "Supabase connection test complete"
+    },
+    "createdAt": "2025-07-31T02:47:00.884Z",
+    "updatedAt": "2025-07-31T02:47:00.884Z"
+  },
+  {
+    "id": 12,
+    "sessionId": "hH5djV5l9imz-JQ5q7ceV",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-31T02:47:14.489Z",
+    "updatedAt": "2025-07-31T02:47:14.489Z"
   }
 ]
