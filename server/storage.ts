@@ -99,7 +99,8 @@ if (process.env.DATABASE_URL) {
     // Check if this is a Supabase URL (has supabase.com in hostname)
     if (connectionString.includes('supabase.com') || connectionString.includes('@#')) {
       console.log('Detected Supabase connection, using specialized handler...');
-      storage = new SupabaseStorage(connectionString);
+      const fallback = new PersistentMemStorage();
+      storage = new SupabaseStorage(connectionString, fallback);
       console.log('Using Supabase database storage');
     } else {
       // Standard PostgreSQL/Neon connection

@@ -408,5 +408,25 @@
     "data": {},
     "createdAt": "2025-07-30T06:23:05.839Z",
     "updatedAt": "2025-07-30T06:23:05.839Z"
+  },
+  {
+    "id": 7,
+    "sessionId": "test-fallback-works",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-31T02:06:38.710Z",
+    "updatedAt": "2025-07-31T02:06:38.710Z"
+  },
+  {
+    "id": 8,
+    "sessionId": "T6UuxATT_58M41MGUznQ4",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-07-31T02:07:00.321Z",
+    "updatedAt": "2025-07-31T02:07:00.321Z"
   }
 ]

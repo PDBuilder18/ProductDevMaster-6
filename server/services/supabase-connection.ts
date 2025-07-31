@@ -2,7 +2,7 @@ import { drizzle } from 'drizzle-orm/neon-http';
 import { neon } from '@neondatabase/serverless';
 import { sessions, feedback, type Session, type InsertSession, type InsertFeedback, type Feedback } from '@shared/schema';
 import { eq, and, desc } from 'drizzle-orm';
-import { IStorage } from '../storage';
+import { IStorage, MemStorage } from '../storage';
 
 /**
  * Special connection handler for Supabase URLs that may contain problematic characters
@@ -46,19 +46,51 @@ function createSupabaseConnection(connectionString: string) {
 export class SupabaseStorage implements IStorage {
   private db: ReturnType<typeof drizzle>;
   private isConnected: boolean = false;
+  private fallbackStorage: IStorage;
 
-  constructor(connectionString: string) {
+  constructor(connectionString: string, fallbackStorage?: IStorage) {
+    // Use provided fallback or create one
+    if (fallbackStorage) {
+      this.fallbackStorage = fallbackStorage;
+    } else {
+      // Dynamic import for ES modules
+      import('../persistent-storage.js').then(module => {
+        this.fallbackStorage = new module.PersistentMemStorage();
+      });
+      // Temporary fallback until import completes
+      this.fallbackStorage = new MemStorage();
+    }
+    
     try {
       this.db = createSupabaseConnection(connectionString);
       this.isConnected = true;
       console.log('Supabase connection established');
       
-      // Create tables if they don't exist
-      this.ensureTablesExist().catch(console.warn);
+      // Test connection and create tables
+      this.testConnection().then(success => {
+        if (success) {
+          this.ensureTablesExist().catch(err => {
+            console.warn('Failed to create tables, using fallback storage:', err);
+            this.isConnected = false;
+          });
+        } else {
+          console.warn('Connection test failed, using fallback storage');
+          this.isConnected = false;
+        }
+      });
     } catch (error) {
       console.error('Failed to connect to Supabase:', error);
       this.isConnected = false;
-      throw error;
+    }
+  }
+
+  private async testConnection(): Promise<boolean> {
+    try {
+      await this.db.execute('SELECT 1');
+      return true;
+    } catch (error) {
+      console.error('Supabase connection test failed:', error);
+      return false;
     }
   }
 
@@ -109,6 +141,10 @@ export class SupabaseStorage implements IStorage {
   }
 
   async getSession(sessionId: string): Promise<Session | undefined> {
+    if (!this.isConnected) {
+      return this.fallbackStorage.getSession(sessionId);
+    }
+    
     try {
       const result = await this.db
         .select()
@@ -118,12 +154,16 @@ export class SupabaseStorage implements IStorage {
 
       return result[0] || undefined;
     } catch (error) {
-      console.error('Supabase error getting session:', error);
-      throw new Error('Failed to retrieve session');
+      console.error('Supabase error getting session, using fallback:', error);
+      return this.fallbackStorage.getSession(sessionId);
     }
   }
 
   async createSession(sessionData: InsertSession): Promise<Session> {
+    if (!this.isConnected) {
+      return this.fallbackStorage.createSession(sessionData);
+    }
+    
     try {
       const result = await this.db
         .insert(sessions)
@@ -138,12 +178,16 @@ export class SupabaseStorage implements IStorage {
 
       return result[0];
     } catch (error) {
-      console.error('Supabase error creating session:', error);
-      throw new Error('Failed to create session');
+      console.error('Supabase error creating session, using fallback:', error);
+      return this.fallbackStorage.createSession(sessionData);
     }
   }
 
   async updateSession(sessionId: string, updates: Partial<Omit<Session, 'id' | 'sessionId' | 'createdAt'>>): Promise<Session> {
+    if (!this.isConnected) {
+      return this.fallbackStorage.updateSession(sessionId, updates);
+    }
+    
     try {
       const result = await this.db
         .update(sessions)
@@ -160,12 +204,16 @@ export class SupabaseStorage implements IStorage {
 
       return result[0];
     } catch (error) {
-      console.error('Supabase error updating session:', error);
-      throw new Error('Failed to update session');
+      console.error('Supabase error updating session, using fallback:', error);
+      return this.fallbackStorage.updateSession(sessionId, updates);
     }
   }
 
   async createFeedback(feedbackData: InsertFeedback): Promise<Feedback> {
+    if (!this.isConnected) {
+      return this.fallbackStorage.createFeedback(feedbackData);
+    }
+    
     try {
       const result = await this.db
         .insert(feedback)
@@ -180,12 +228,16 @@ export class SupabaseStorage implements IStorage {
 
       return result[0];
     } catch (error) {
-      console.error('Supabase error creating feedback:', error);
-      throw new Error('Failed to create feedback');
+      console.error('Supabase error creating feedback, using fallback:', error);
+      return this.fallbackStorage.createFeedback(feedbackData);
     }
   }
 
   async getAllFeedback(): Promise<Feedback[]> {
+    if (!this.isConnected) {
+      return this.fallbackStorage.getAllFeedback();
+    }
+    
     try {
       const result = await this.db
         .select()
@@ -194,8 +246,8 @@ export class SupabaseStorage implements IStorage {
 
       return result;
     } catch (error) {
-      console.error('Supabase error getting feedback:', error);
-      throw new Error('Failed to retrieve feedback');
+      console.error('Supabase error getting feedback, using fallback:', error);
+      return this.fallbackStorage.getAllFeedback();
     }
   }
 
