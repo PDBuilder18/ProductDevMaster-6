@@ -28,8 +28,8 @@ export function useWorkflow() {
     mutationFn: async () => {
       const res = await apiRequest("POST", "/api/sessions", {
         sessionId,
-        currentStep: 1,
-        completedSteps: [],
+        currentStage: "problem-discovery",
+        completedStages: [],
         data: {},
       });
       return res.json();
@@ -58,23 +58,57 @@ export function useWorkflow() {
     }
   }, [isLoading, session, createSessionMutation]);
 
-  const currentStep = session?.currentStep || 1;
-  const completedSteps = session?.completedSteps || [];
+  // Map database stage to step number
+  const stageToStep = {
+    "problem-discovery": 1,
+    "customer-interviews": 2, 
+    "icp-definition": 3,
+    "use-case-definition": 4,
+    "market-size-estimation": 5,
+    "product-requirements": 6,
+    "mvp-scope": 7,
+    "prototype": 8,
+    "user-testing": 9,
+    "product-market-fit-check": 10
+  };
+  
+  const stepToStage = {
+    1: "problem-discovery",
+    2: "customer-interviews",
+    3: "icp-definition", 
+    4: "use-case-definition",
+    5: "market-size-estimation",
+    6: "product-requirements",
+    7: "mvp-scope",
+    8: "prototype",
+    9: "user-testing",
+    10: "product-market-fit-check"
+  };
+
+  const currentStep = session?.currentStage ? stageToStep[session.currentStage as keyof typeof stageToStep] || 1 : 1;
+  const completedSteps = session?.completedStages ? session.completedStages.map(stage => stageToStep[stage as keyof typeof stageToStep]).filter(Boolean) : [];
   const workflowData = session?.data || {};
 
   const goToStep = (step: number) => {
-    updateSessionMutation.mutate({ currentStep: step });
+    const stage = stepToStage[step as keyof typeof stepToStage];
+    if (stage) {
+      updateSessionMutation.mutate({ currentStage: stage });
+    }
   };
 
   const completeStep = (step: number, data: Partial<WorkflowData>) => {
-    const newCompletedSteps = [...completedSteps];
-    if (!newCompletedSteps.includes(step)) {
-      newCompletedSteps.push(step);
+    const currentStage = stepToStage[step as keyof typeof stepToStage];
+    const nextStep = Math.min(step + 1, 10);
+    const nextStage = stepToStage[nextStep as keyof typeof stepToStage];
+    
+    const newCompletedStages = [...(session?.completedStages || [])];
+    if (currentStage && !newCompletedStages.includes(currentStage)) {
+      newCompletedStages.push(currentStage);
     }
     
     updateSessionMutation.mutate({
-      currentStep: Math.min(step + 1, 10),
-      completedSteps: newCompletedSteps,
+      currentStage: nextStage,
+      completedStages: newCompletedStages,
       data: { ...workflowData, ...data },
     });
   };

@@ -30,5 +30,16 @@
     "wouldRecommend": "yes",
     "recommendationReason": "Because it's good!",
     "createdAt": "2025-08-01T06:51:14.120Z"
+  },
+  {
+    "id": 4,
+    "sessionId": "ST1u9GwANtp2EL9avmLVo",
+    "rating": 10,
+    "helpfulness": 10,
+    "improvements": "Everything's good!",
+    "mostValuable": "ai-insights",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Because it's good!",
+    "createdAt": "2025-08-01T06:56:50.708Z"
   }
 ]
