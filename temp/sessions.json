@@ -542,5 +542,25 @@
     "data": {},
     "createdAt": "2025-08-01T07:06:41.721Z",
     "updatedAt": "2025-08-01T07:06:41.721Z"
+  },
+  {
+    "id": 22,
+    "sessionId": "test-auto-setup",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-08-01T07:18:47.994Z",
+    "updatedAt": "2025-08-01T07:18:47.994Z"
+  },
+  {
+    "id": 23,
+    "sessionId": "UncOBElUv53dBGLmhHF7H",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-08-01T07:19:05.495Z",
+    "updatedAt": "2025-08-01T07:19:05.495Z"
   }
 ]

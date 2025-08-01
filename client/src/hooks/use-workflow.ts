@@ -89,16 +89,7 @@ export function useWorkflow() {
   const currentStep = session?.currentStage ? stageToStep[session.currentStage as keyof typeof stageToStep] || 1 : 1;
   const completedSteps = session?.completedStages ? session.completedStages.map(stage => stageToStep[stage as keyof typeof stageToStep]).filter(Boolean) : [];
   
-  // Debug logging (remove in production)
-  if (session?.sessionId === "test-final-fix") {
-    console.log('New session debug:', {
-      sessionId: session?.sessionId,
-      currentStage: session?.currentStage,
-      completedStages: session?.completedStages,
-      mappedCurrentStep: currentStep,
-      mappedCompletedSteps: completedSteps
-    });
-  }
+
   const workflowData = session?.data || {};
 
   const goToStep = (step: number) => {
@@ -131,18 +122,40 @@ export function useWorkflow() {
     });
   };
 
-  const startNewSession = () => {
+  const startNewSession = async () => {
     // Generate new session ID
     const newSessionId = nanoid();
     
-    // Clear localStorage and update state
-    localStorage.setItem("pdbuilder-session", newSessionId);
-    setSessionId(newSessionId);
-    
-    // Clear cached data for old session
+    // Clear all cached session data
     queryClient.removeQueries({ queryKey: [`/api/sessions/${sessionId}`] });
+    queryClient.clear();
     
-    // The useEffect will automatically create the new session
+    // Create the new session immediately
+    try {
+      const res = await apiRequest("POST", "/api/sessions", {
+        sessionId: newSessionId,
+        currentStage: "problem-discovery",
+        completedStages: [],
+        data: {},
+      });
+      const newSession = await res.json();
+      
+      // Update localStorage and state
+      localStorage.setItem("pdbuilder-session", newSessionId);
+      setSessionId(newSessionId);
+      
+      // Cache the new session data
+      queryClient.setQueryData([`/api/sessions/${newSessionId}`], newSession);
+      
+      // Force page reload to ensure clean state
+      window.location.reload();
+    } catch (error) {
+      console.error("Failed to create new session:", error);
+      // Fallback to old method
+      localStorage.setItem("pdbuilder-session", newSessionId);
+      setSessionId(newSessionId);
+      queryClient.removeQueries({ queryKey: [`/api/sessions/${sessionId}`] });
+    }
   };
 
   return {
