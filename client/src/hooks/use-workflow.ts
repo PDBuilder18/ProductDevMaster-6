@@ -58,35 +58,47 @@ export function useWorkflow() {
     }
   }, [isLoading, session, createSessionMutation]);
 
-  // Map database stage to step number
+  // Map database stage to step number (based on actual stages in use)
   const stageToStep = {
     "problem-discovery": 1,
-    "customer-interviews": 2, 
-    "icp-definition": 3,
-    "use-case-definition": 4,
-    "market-size-estimation": 5,
-    "product-requirements": 6,
-    "mvp-scope": 7,
-    "prototype": 8,
-    "user-testing": 9,
-    "product-market-fit-check": 10
+    "problem-analysis": 1,  // Alternative name used
+    "market-research": 2,
+    "root-cause-analysis": 3,
+    "existing-solutions": 4,
+    "customer-profile": 5,
+    "use-case-definition": 6,
+    "product-requirements": 7,
+    "prioritization": 8,
+    "export": 9,
+    "feedback": 10
   };
   
   const stepToStage = {
     1: "problem-discovery",
-    2: "customer-interviews",
-    3: "icp-definition", 
-    4: "use-case-definition",
-    5: "market-size-estimation",
-    6: "product-requirements",
-    7: "mvp-scope",
-    8: "prototype",
-    9: "user-testing",
-    10: "product-market-fit-check"
+    2: "market-research",
+    3: "root-cause-analysis",
+    4: "existing-solutions",
+    5: "customer-profile",
+    6: "use-case-definition",
+    7: "product-requirements",
+    8: "prioritization",
+    9: "export",
+    10: "feedback"
   };
 
   const currentStep = session?.currentStage ? stageToStep[session.currentStage as keyof typeof stageToStep] || 1 : 1;
   const completedSteps = session?.completedStages ? session.completedStages.map(stage => stageToStep[stage as keyof typeof stageToStep]).filter(Boolean) : [];
+  
+  // Debug logging (remove in production)
+  if (session?.sessionId === "test-final-fix") {
+    console.log('New session debug:', {
+      sessionId: session?.sessionId,
+      currentStage: session?.currentStage,
+      completedStages: session?.completedStages,
+      mappedCurrentStep: currentStep,
+      mappedCompletedSteps: completedSteps
+    });
+  }
   const workflowData = session?.data || {};
 
   const goToStep = (step: number) => {

@@ -522,5 +522,25 @@
     "data": {},
     "createdAt": "2025-08-01T06:59:33.599Z",
     "updatedAt": "2025-08-01T06:59:33.599Z"
+  },
+  {
+    "id": 20,
+    "sessionId": "debug-new-session",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-08-01T07:06:23.028Z",
+    "updatedAt": "2025-08-01T07:06:23.028Z"
+  },
+  {
+    "id": 21,
+    "sessionId": "test-final-fix",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-08-01T07:06:41.721Z",
+    "updatedAt": "2025-08-01T07:06:41.721Z"
   }
 ]
