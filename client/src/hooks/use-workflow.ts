@@ -85,6 +85,20 @@ export function useWorkflow() {
     });
   };
 
+  const startNewSession = () => {
+    // Generate new session ID
+    const newSessionId = nanoid();
+    
+    // Clear localStorage and update state
+    localStorage.setItem("pdbuilder-session", newSessionId);
+    setSessionId(newSessionId);
+    
+    // Clear cached data for old session
+    queryClient.removeQueries({ queryKey: [`/api/sessions/${sessionId}`] });
+    
+    // The useEffect will automatically create the new session
+  };
+
   return {
     sessionId,
     session,
@@ -96,5 +110,6 @@ export function useWorkflow() {
     completeStep,
     updateWorkflowData,
     updateSession: updateSessionMutation.mutate,
+    startNewSession,
   };
 }

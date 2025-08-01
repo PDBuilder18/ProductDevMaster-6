@@ -28,7 +28,7 @@ const feedbackSchema = z.object({
 type FeedbackForm = z.infer<typeof feedbackSchema>;
 
 export function Step10Feedback() {
-  const { sessionId, completeStep, goToStep } = useWorkflow();
+  const { sessionId, completeStep, goToStep, startNewSession } = useWorkflow();
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = useState(false);
 
@@ -153,7 +153,7 @@ export function Step10Feedback() {
 
               <div className="mt-6 space-y-3">
                 <Button
-                  onClick={() => window.location.reload()}
+                  onClick={startNewSession}
                   className="bg-primary-600 hover:bg-primary-700"
                 >
                   Start New Session
