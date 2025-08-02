@@ -187,14 +187,28 @@ export function Step4ExistingSolutions() {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
-            <Button
-              onClick={handleContinue}
-              disabled={!data}
-              className="bg-primary-600 hover:bg-primary-700"
-            >
-              Continue to Customer Profile
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Button>
+            {data ? (
+              <Button
+                onClick={handleContinue}
+                className="bg-primary-600 hover:bg-primary-700"
+              >
+                Continue to Customer Profile
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            ) : (
+              <div className="flex flex-col items-end gap-2">
+                <Button
+                  disabled
+                  className="bg-gray-400 cursor-not-allowed"
+                >
+                  Continue to Customer Profile
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+                <p className="text-sm text-amber-600">
+                  Complete existing solutions analysis to continue
+                </p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

@@ -216,14 +216,28 @@ export function Step7Requirements() {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
-            <Button
-              onClick={handleContinue}
-              disabled={!requirements}
-              className="bg-primary-600 hover:bg-primary-700"
-            >
-              Continue to Prioritization
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Button>
+            {requirements ? (
+              <Button
+                onClick={handleContinue}
+                className="bg-primary-600 hover:bg-primary-700"
+              >
+                Continue to Prioritization
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            ) : (
+              <div className="flex flex-col items-end gap-2">
+                <Button
+                  disabled
+                  className="bg-gray-400 cursor-not-allowed"
+                >
+                  Continue to Prioritization
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+                <p className="text-sm text-amber-600">
+                  Generate product requirements to continue
+                </p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>
