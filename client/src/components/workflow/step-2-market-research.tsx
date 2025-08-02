@@ -201,14 +201,28 @@ export function Step2MarketResearch() {
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back
             </Button>
-            <Button
-              onClick={handleContinue}
-              disabled={!findings}
-              className="bg-primary-600 hover:bg-primary-700"
-            >
-              Continue to Root Cause Analysis
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Button>
+            {findings ? (
+              <Button
+                onClick={handleContinue}
+                className="bg-primary-600 hover:bg-primary-700"
+              >
+                Continue to Root Cause Analysis
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            ) : (
+              <div className="flex flex-col items-end gap-2">
+                <Button
+                  disabled
+                  className="bg-gray-400 cursor-not-allowed"
+                >
+                  Continue to Root Cause Analysis
+                  <ArrowRight className="h-4 w-4 ml-2" />
+                </Button>
+                <p className="text-sm text-amber-600">
+                  Complete market research to continue
+                </p>
+              </div>
+            )}
           </div>
         </CardContent>
       </Card>

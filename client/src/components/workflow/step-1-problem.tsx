@@ -300,17 +300,27 @@ export function Step1Problem() {
             </div>
           )}
 
-          {/* Continue Button */}
-          <div className="flex justify-end pt-4">
-            <Button
-              onClick={handleContinue}
-              disabled={!analysis?.refined && !isConversationMode}
-              className="bg-primary-600 hover:bg-primary-700"
-            >
-              Continue to Market Research
-              <ArrowRight className="h-4 w-4 ml-2" />
-            </Button>
-          </div>
+          {/* Continue Button - Only show when step is completed */}
+          {analysis?.refined && !isConversationMode && (
+            <div className="flex justify-end pt-4">
+              <Button
+                onClick={handleContinue}
+                className="bg-primary-600 hover:bg-primary-700"
+              >
+                Continue to Market Research
+                <ArrowRight className="h-4 w-4 ml-2" />
+              </Button>
+            </div>
+          )}
+          
+          {/* Requirement reminder when not completed */}
+          {!analysis?.refined && !isConversationMode && (
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-4">
+              <p className="text-sm text-amber-800">
+                <strong>Complete this step:</strong> Use AI to analyze your problem statement before proceeding to market research.
+              </p>
+            </div>
+          )}
         </CardContent>
       </Card>
     </div>
