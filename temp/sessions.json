@@ -935,7 +935,7 @@
       }
     },
     "createdAt": "2025-08-01T07:20:57.448Z",
-    "updatedAt": "2025-08-09T03:35:05.280Z"
+    "updatedAt": "2025-08-09T03:45:15.127Z"
   },
   {
     "id": 25,
@@ -956,5 +956,337 @@
     "data": {},
     "createdAt": "2025-08-02T02:22:54.564Z",
     "updatedAt": "2025-08-02T02:22:54.564Z"
+  },
+  {
+    "id": 27,
+    "sessionId": "TgB_Hb_uWq-GkcdFJUVJR",
+    "currentStage": "feedback",
+    "completedStages": [
+      "problem-analysis",
+      "market-research",
+      "root-cause-analysis",
+      "existing-solutions",
+      "customer-profile",
+      "use-case-definition",
+      "product-requirements",
+      "prioritization",
+      "export",
+      "feedback"
+    ],
+    "conversationHistory": [],
+    "data": {
+      "problemStatement": {
+        "original": "Computer Science graduate students working full-time face significant challenges in balancing their academic and work responsibilities, often struggling to meet critical deadlines for both school assignments and work projects. Existing resources, such as class textbooks and materials, have not been effective in managing their time effectively. These students express a need for targeted support systems, particularly AI Tutoring Services in specific topics relevant to their studies, to help them manage both workloads more efficiently.",
+        "refined": "Computer Science graduate students working full-time face significant challenges in balancing their academic and work responsibilities, often struggling to meet critical deadlines for both school assignments and work projects. Existing resources, such as class textbooks and materials, have not been effective in managing their time effectively. These students express a need for targeted support systems, particularly AI Tutoring Services in specific topics relevant to their studies, to help them manage both workloads more efficiently.",
+        "aiSuggestions": []
+      },
+      "marketResearch": {
+        "permission": true,
+        "existingData": "",
+        "findings": {
+          "marketSize": "The global AI in education market was valued at $3.68 billion in 2021, projected to reach $20 billion by 2027, growing at a CAGR of 36.5% from 2022 to 2027. The Total Addressable Market (TAM) for AI tutoring services among Computer Science students is estimated at $1 billion, with a Serviceable Available Market (SAM) around $300 million based on the specific demands from full-time working graduate students. The Serviceable Obtainable Market (SOM) is estimated at $100 million, considering the technology adoption rates and geographic distribution.",
+          "competitors": [
+            "Coursera: Offers online courses with AI-driven personalization components. Pros: Wide range of course materials, flexible learning paths. Cons: Limited real-time, personalized tutoring support.",
+            "Khan Academy: Provides a platform for structured learning in Computer Science topics. Pros: Free access, user-friendly interface. Cons: Lacks advanced AI tutoring features, not specifically tailored for graduate-level workload management.",
+            "ChatGPT by OpenAI: Can serve as a real-time AI tutor across diverse topics with a growing capability for personalized support. Pros: AI-driven real-time responses, highly versatile. Cons: Requires custom integration to efficiently address specific workloads of academic and work balance."
+          ],
+          "trends": [
+            "Increased Integration of AI Tutoring: The adoption rate of AI tutoring tools among higher education institutions is expected to grow by 50% annually, driven by the need for personalized education and hybrid learning models.",
+            "Rise of EdTech Platforms: The shift towards online and flexible learning solutions is influenced by changing work and study dynamics, with 75% of students seeking platforms that integrate learning with work-life management.",
+            "Regulatory Support for AI in Education: Governments globally are recognizing the importance of AI in educational reform, with potential funding and public-private partnerships accelerating the deployment of AI-based learning tools by 2025."
+          ],
+          "confidence": 0.8
+        }
+      },
+      "rootCause": {
+        "causes": [
+          {
+            "level": 1,
+            "question": "Why do Computer Science graduate students working full-time struggle to balance their academic and work responsibilities?",
+            "answer": "Because they have complex and demanding workloads from both school and work, often with overlapping deadlines."
+          },
+          {
+            "level": 2,
+            "question": "Why do these workloads often have overlapping deadlines?",
+            "answer": "Because academic schedules and work projects are planned independently, without coordination between educational institutions and employers."
+          },
+          {
+            "level": 3,
+            "question": "Why isn't there coordination between educational institutions and employers regarding schedules?",
+            "answer": "Because there is no formal process or system in place for synchronizing academic and professional obligations for working students."
+          },
+          {
+            "level": 4,
+            "question": "Why isn't there a system for synchronizing academic and professional commitments?",
+            "answer": "Because the traditional model of education doesn't typically account for the unique needs of full-time working students, thus lacking tailored support structures like AI tutoring for specific subject areas."
+          },
+          {
+            "level": 5,
+            "question": "Why do current resources, like textbooks, fail to provide effective time management support to these students?",
+            "answer": "Because textbooks are not adaptive or interactive and do not provide real-time, subject-specific assistance to efficiently manage the pressing demands of complex workloads."
+          }
+        ],
+        "primaryCause": "The traditional educational model lacks tailored support systems, such as AI Tutoring Services, to effectively address the unique needs of full-time working Computer Science graduate students, including time management and coordination between academic and professional responsibilities."
+      },
+      "existingSolutions": {
+        "solutions": [
+          {
+            "name": "Research Framework",
+            "description": "Use this framework to identify existing solutions in your market",
+            "pros": [
+              "Systematic approach to competitive analysis",
+              "Helps identify market gaps and opportunities",
+              "Provides baseline for feature comparison"
+            ],
+            "cons": [
+              "Requires manual research effort",
+              "May miss newer or niche solutions",
+              "Analysis quality depends on research depth"
+            ],
+            "pricing": "Research tools: G2 ($), Crunchbase ($), industry reports ($$)",
+            "targetAudience": "Entrepreneurs conducting market validation"
+          }
+        ],
+        "gaps": [
+          "Lack of AI-powered personal scheduling tools specifically for computer science graduate students to manage and integrate academic and work deadlines efficiently.",
+          "Insufficient AI Tutoring Services tailored to specific computer science topics that cater to the needs of working graduate students, enabling them to learn on a flexible schedule.",
+          "Limited availability of customizable dashboards that can synchronize school deadlines and work projects into a single platform for easier prioritization and management."
+        ]
+      },
+      "icp": {
+        "name": "Deadline-Driven Daniel",
+        "description": "A full-time software engineer and a part-time computer science graduate student who struggles with managing tight deadlines at work and school.",
+        "demographics": {
+          "age": "25-32",
+          "jobRole": "Software Engineer",
+          "income": "$70,000-$90,000",
+          "location": "San Francisco, CA"
+        },
+        "psychographics": {
+          "goals": [
+            "Complete his graduate degree with a high GPA",
+            "Excel in his full-time software engineering role",
+            "Find a balance between personal life, work, and studies"
+          ],
+          "frustrations": [
+            "Managing multiple concurrent deadlines",
+            "Lack of time for comprehensive learning",
+            "Inefficient study materials and resources"
+          ],
+          "values": [
+            "Efficiency and productivity",
+            "Consistent personal and professional growth",
+            "Work-life balance"
+          ]
+        }
+      },
+      "useCase": {
+        "narrative": "It's a crisp Tuesday morning in October, and Deadline-Driven Daniel finds himself staring at his computer screen in his cozy, studio apartment in San Francisco. The clock reads 6:45 AM, and the morning fog begins to burn off, giving a clear view of the Golden Gate Bridge through his window. His coffee steams beside a pile of machine learning textbooks, yet untouched, as he prepares for another daunting day of juggling responsibilities. Daniel, a 28-year-old software engineer at a leading tech firm, has a critical work deadline looming — a demo of the latest app update scheduled for 10 AM. Simultaneously, his graduate course in 'Advanced Algorithms' requires him to submit an extensive coding assignment by midnight. These simultaneous demands are the constant undertone of his life struggles, especially compounded by last night's restless sleep filled with algorithmic dreams. Feeling anxious but determined, Daniel knows that to maintain his GPA above 3.8, critical for achieving his goal of moving into a strategic tech role, he must manage his time effectively today. At a salary bracket of $80,000 and living in a high-cost city, maintaining his position while excelling in school is a financial necessity. He turns to 'AI Tutor Plus,' an intelligent tutoring service he recently signed up for, specializing in CS topics, hoping it provides the efficiency and productivity its marketing promises.",
+        "steps": [
+          {
+            "step": 1,
+            "action": "Daniel logs into his MacBook at 6:50 AM and opens the 'AI Tutor Plus' application from his desktop.",
+            "outcome": "The system quickly loads a personalized dashboard with modules based on his recent activities and upcoming deadlines, saving him the mental load of organizing his schedule."
+          },
+          {
+            "step": 2,
+            "action": "He clicks on the 'Advanced Algorithms' section and inputs the assignment topic 'Graph Theory Analysis' into the search bar.",
+            "outcome": "The AI platform retrieves a structured breakdown: study guides, practice problems, and past course notes, tailored for quick learning. Daniel feels a wave of relief seeing all materials in one coherent space."
+          },
+          {
+            "step": 3,
+            "action": "A notification pings from his desktop calendar — a reminder about today's work demo meeting at 10 AM. Briefly distracted, he adds a note in the AI Tutor to return to unaddressed study parts after his meeting.",
+            "outcome": "The app's calendar sync confirms the note, highlighting the uncompleted sections in red, helping Daniel visually manage his tasks."
+          },
+          {
+            "step": 4,
+            "action": "He begins an interactive coding exercise within the 'Graph Theory Analysis' module, submitting graph structures for instant feedback.",
+            "outcome": "The AI Tutor provides granular feedback and explains corrections in real-time, giving Daniel a confidence boost in his coding skills and significant understanding of the material, saving him hours of textbook reading."
+          },
+          {
+            "step": 5,
+            "action": "At 9:45 AM, Daniel takes a break from his study session, feeling considerably less anxious, and shifts focus to his work project on GitHub.",
+            "outcome": "He navigates seamlessly, as the app reminders help him transition tasks smoothly without losing focus. His business pressure eases slightly, knowing he's effectively used his morning."
+          },
+          {
+            "step": 6,
+            "action": "During the 10 AM work demo, Daniel shares the screen of his completed app module while referencing AI Tutor Plus notes on prior user queries.",
+            "outcome": "Feedback from his manager is positive, commending the clarity and efficiency of his updated features, which the AI Tutor had aided in organizing. The successful demo increases team productivity metrics by 15% this quarter."
+          },
+          {
+            "step": 7,
+            "action": "Post-demo, Daniel reopens AI Tutor Plus, quickly reviews saved notes, and emails a summary of next steps to his team using the app’s integration with Outlook.",
+            "outcome": "This seamless task handoff saves him 30 minutes, previously spent piecing together meeting content manually."
+          },
+          {
+            "step": 8,
+            "action": "After lunch, Daniel returns to his studies, prompted by a 'Continue Session?' notification from AI Tutor Plus.",
+            "outcome": "The persistent reminder helps maintain academic momentum, reducing the likelihood of procrastination that usually follows work-induced fatigue."
+          },
+          {
+            "step": 9,
+            "action": "As part of his final assignment review, he uses the AI Tutor's 'Predictive Analysis' tool to test his code against potential exam questions.",
+            "outcome": "The predictive insights highlight strengths in his solutions and areas needing review, leveraging past data to guide Daniel's study, proving invaluable ahead of exams."
+          },
+          {
+            "step": 10,
+            "action": "By 9 PM, assignment completed and confidence high, Daniel runs the final version through AI Tutor’s plagiarism checker to ensure academic integrity.",
+            "outcome": "His work receives a '100% originality' badge, affirming trust in his methods. He successfully submits the assignment, feeling a rare sense of balance between work and education."
+          },
+          {
+            "step": 11,
+            "action": "Reflecting on his successful organization of tasks, Daniel makes a quick journal entry in AI Tutor Plus for self-improvement tracking.",
+            "outcome": "The reflective entry shows increased satisfaction and reduced stress levels over the week, revealing a 20% improvement in time management since using the service."
+          }
+        ]
+      },
+      "productRequirements": {
+        "features": [
+          {
+            "name": "Personalized Dashboard",
+            "description": "The system quickly loads a personalized dashboard with modules based on recent activities and upcoming deadlines. It enables users to view and manage their academic and professional tasks in one integrated space.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Advanced Search and Resource Compilation",
+            "description": "A search function that produces tailored study materials (study guides, practice problems, past notes) when users input a topic. This feature ensures relevant and comprehensive resources are efficiently gathered.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Calendar Sync and Task Management",
+            "description": "Integration with existing calendars to sync reminders and manage uncompleted tasks with visual highlights, allowing seamless task transitions and time management.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Interactive Coding Exercises with Real-Time Feedback",
+            "description": "Enables users to engage with interactive coding exercises that provide instant feedback and detailed explanations to enhance learning efficiency and skills development.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Meeting Preparation and Integration",
+            "description": "Facilitates reference to related study notes during meetings. This feature integrates with screen-sharing tools and email clients for seamless handoffs and efficient meeting preparation.",
+            "priority": "should-have"
+          },
+          {
+            "name": "Predictive Analysis Tool",
+            "description": "Utilizes predictive insights to analyze user solutions against common exam questions, highlighting strengths and identifying areas needing improvement.",
+            "priority": "should-have"
+          },
+          {
+            "name": "Plagiarism Checker",
+            "description": "Runs originality checks on assignments before submission, providing assurance of academic integrity and generating an originality badge if no issues are found.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Progress and Self-Improvement Tracking",
+            "description": "Allows users to make journal entries to track their time management improvements, satisfaction, and stress levels, providing insights through summarized reports.",
+            "priority": "could-have"
+          }
+        ],
+        "functions": [
+          "Seamless integration and task management with personalized recommendation engine.",
+          "Real-time data analysis and feedback for academic and professional tasks."
+        ],
+        "constraints": [
+          "The platform must integrate with major calendar services and common productivity tools (e.g., Outlook, Google Calendar, GitHub).",
+          "Scalability to handle a large influx of data pertinent to academic and work-related tasks without significant performance lag."
+        ]
+      },
+      "prioritization": {
+        "method": "RICE",
+        "features": [
+          {
+            "name": "Plagiarism Checker",
+            "description": "Runs originality checks on assignments before submission, providing assurance of academic integrity and generating an originality badge if no issues are found.",
+            "reach": 10,
+            "impact": 9,
+            "confidence": 0.9,
+            "effort": 4,
+            "ease": 8,
+            "score": 20.25,
+            "priority": "must-have"
+          },
+          {
+            "name": "Calendar Sync and Task Management",
+            "description": "Integration with existing calendars to sync reminders and manage uncompleted tasks with visual highlights, allowing seamless task transitions and time management.",
+            "reach": 7,
+            "impact": 8,
+            "confidence": 0.9,
+            "effort": 4,
+            "ease": 7,
+            "score": 12.6,
+            "priority": "must-have"
+          },
+          {
+            "name": "Advanced Search and Resource Compilation",
+            "description": "A search function that produces tailored study materials (study guides, practice problems, past notes) when users input a topic. This feature ensures relevant and comprehensive resources are efficiently gathered.",
+            "reach": 8,
+            "impact": 9,
+            "confidence": 0.85,
+            "effort": 5,
+            "ease": 6,
+            "score": 12.24,
+            "priority": "must-have"
+          },
+          {
+            "name": "Personalized Dashboard",
+            "description": "The system quickly loads a personalized dashboard with modules based on recent activities and upcoming deadlines. It enables users to view and manage their academic and professional tasks in one integrated space.",
+            "reach": 9,
+            "impact": 8,
+            "confidence": 0.9,
+            "effort": 6,
+            "ease": 5,
+            "score": 10.8,
+            "priority": "must-have"
+          },
+          {
+            "name": "Interactive Coding Exercises with Real-Time Feedback",
+            "description": "Enables users to engage with interactive coding exercises that provide instant feedback and detailed explanations to enhance learning efficiency and skills development.",
+            "reach": 6,
+            "impact": 9,
+            "confidence": 0.8,
+            "effort": 5,
+            "ease": 5,
+            "score": 8.64,
+            "priority": "must-have"
+          },
+          {
+            "name": "Predictive Analysis Tool",
+            "description": "Utilizes predictive insights to analyze user solutions against common exam questions, highlighting strengths and identifying areas needing improvement.",
+            "reach": 6,
+            "impact": 8,
+            "confidence": 0.7,
+            "effort": 7,
+            "ease": 3,
+            "score": 4.8,
+            "priority": "should-have"
+          },
+          {
+            "name": "Meeting Preparation and Integration",
+            "description": "Facilitates reference to related study notes during meetings. This feature integrates with screen-sharing tools and email clients for seamless handoffs and efficient meeting preparation.",
+            "reach": 5,
+            "impact": 7,
+            "confidence": 0.75,
+            "effort": 6,
+            "ease": 4,
+            "score": 4.375,
+            "priority": "should-have"
+          },
+          {
+            "name": "Progress and Self-Improvement Tracking",
+            "description": "Allows users to make journal entries to track their time management improvements, satisfaction, and stress levels, providing insights through summarized reports.",
+            "reach": 4,
+            "impact": 6,
+            "confidence": 0.8,
+            "effort": 5,
+            "ease": 5,
+            "score": 3.84,
+            "priority": "could-have"
+          }
+        ]
+      }
+    },
+    "createdAt": "2025-08-09T03:46:22.903Z",
+    "updatedAt": "2025-08-09T04:13:08.824Z"
   }
 ]
