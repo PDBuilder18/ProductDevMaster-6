@@ -29,7 +29,18 @@ function createSupabaseConnection(connectionString: string) {
   // Try standard connection first
   try {
     const url = new URL(cleanUrl);
-    console.log('Connecting to Supabase database:', url.hostname);
+    console.log('Parsed hostname from connection string:', url.hostname);
+    
+    // Check if hostname looks wrong (api. instead of db.)
+    if (url.hostname.includes('api.') && url.hostname.includes('supabase.co')) {
+      console.log('Detected incorrect hostname format, fixing...');
+      const correctedHostname = url.hostname.replace('api.', 'db.');
+      const correctedUrl = cleanUrl.replace(url.hostname, correctedHostname);
+      console.log('Corrected hostname to:', correctedHostname);
+      
+      const sql = neon(correctedUrl);
+      return drizzle(sql);
+    }
     
     // For Supabase, ensure we're using the correct hostname format
     if (url.hostname.includes('supabase.co')) {
@@ -48,17 +59,35 @@ function createSupabaseConnection(connectionString: string) {
       const [, user, password, host, port, database] = match;
       
       // Clean the hostname of any special characters
-      const cleanHost = host.replace(/^[#@]*/, '');
+      let cleanHost = host.replace(/^[#@]*/, '');
       
-      // For Supabase, ensure we have the correct hostname format
-      let finalHost = cleanHost;
-      if (cleanHost.includes('supabase') && !cleanHost.includes('.supabase.co')) {
-        finalHost = `db.${cleanHost}.supabase.co`;
+      // Fix hostname resolution - Supabase database uses db.* not api.*
+      if (cleanHost.includes('supabase.co')) {
+        console.log('Processing Supabase hostname:', cleanHost);
+        
+        if (cleanHost.startsWith('db.')) {
+          // Already correct format
+          console.log('Hostname already in correct db. format');
+        } else if (cleanHost.includes('.supabase.co')) {
+          // Replace any api./aws-0-*/etc prefixes with db.
+          const originalHost = cleanHost;
+          cleanHost = cleanHost.replace(/^[^.]+\./, 'db.');
+          console.log(`Fixed hostname from ${originalHost} to ${cleanHost}`);
+        } else {
+          // Just the project ref, add the full hostname
+          cleanHost = `db.${cleanHost}.supabase.co`;
+          console.log('Added full hostname:', cleanHost);
+        }
       }
       
+      // Extract query parameters from database part
+      const dbParts = database.split('?');
+      const dbName = dbParts[0];
+      const queryString = dbParts[1] ? `?${dbParts[1]}` : '?sslmode=require';
+      
       // Construct a clean URL with properly encoded password
-      const reconstructedUrl = `postgresql://${user}:${encodeURIComponent(password)}@${finalHost}:${port}/${database}?sslmode=require`;
-      console.log('Trying reconstructed URL with cleaned hostname:', finalHost);
+      const reconstructedUrl = `postgresql://${user}:${encodeURIComponent(password)}@${cleanHost}:${port}/${dbName}${queryString}`;
+      console.log('Reconstructed URL with correct hostname:', cleanHost);
       
       const sql = neon(reconstructedUrl);
       return drizzle(sql);
@@ -91,19 +120,23 @@ export class SupabaseStorage implements IStorage {
       this.isConnected = true;
       console.log('Supabase connection established');
       
-      // Test connection and create tables
+      // Test connection asynchronously without blocking
       this.testConnection().then(success => {
         if (success) {
           console.log('Supabase connection test passed, creating tables...');
           this.ensureTablesExist().then(() => {
-            console.log('Supabase tables created successfully');
+            console.log('Supabase tables created successfully - data will be stored in database');
+            this.isConnected = true;
           }).catch(err => {
-            console.warn('Failed to create tables, using fallback storage:', err);
+            console.warn('Failed to create tables:', err);
+            console.log('Will continue using fallback storage');
             this.isConnected = false;
           });
         } else {
-          console.warn('Connection test failed, using fallback storage');
+          console.warn('Connection test failed - will use fallback storage for now');
           this.isConnected = false;
+          // Retry connection periodically
+          this.retryConnection();
         }
       });
     } catch (error) {
@@ -112,13 +145,35 @@ export class SupabaseStorage implements IStorage {
     }
   }
 
+  private retryConnection() {
+    // Retry connection every 30 seconds
+    setTimeout(() => {
+      if (!this.isConnected) {
+        console.log('Retrying Supabase connection...');
+        this.testConnection().then(success => {
+          if (success) {
+            this.isConnected = true;
+            console.log('Supabase connection restored!');
+            this.ensureTablesExist().catch(console.warn);
+          } else {
+            this.retryConnection(); // Keep retrying
+          }
+        });
+      }
+    }, 30000);
+  }
+
   private async testConnection(): Promise<boolean> {
     try {
       const result = await this.db.execute('SELECT 1 as test');
-      console.log('Supabase connection test result:', result);
+      console.log('Supabase connection test successful, result:', result?.length || 'no length');
       return true;
     } catch (error) {
       console.error('Supabase connection test failed:', error);
+      // Log specific error details for debugging
+      if (error instanceof Error && 'cause' in error) {
+        console.error('Connection error cause:', error.cause);
+      }
       return false;
     }
   }
@@ -252,27 +307,39 @@ export class SupabaseStorage implements IStorage {
   }
 
   async createFeedback(feedbackData: InsertFeedback): Promise<Feedback> {
-    if (!this.isConnected) {
-      return this.fallbackStorage.createFeedback(feedbackData);
+    console.log('Creating feedback with data:', feedbackData);
+    
+    // Always save to fallback storage first to ensure data persistence
+    const fallbackResult = await this.fallbackStorage.createFeedback(feedbackData);
+    console.log('Feedback saved to fallback storage with ID:', fallbackResult.id);
+    
+    // Also try to save to Supabase if connected
+    if (this.isConnected) {
+      try {
+        console.log('Attempting to save feedback to Supabase database...');
+        const result = await this.db
+          .insert(feedback)
+          .values({
+            ...feedbackData,
+            improvements: feedbackData.improvements || null,
+            mostValuable: feedbackData.mostValuable || null,
+            wouldRecommend: feedbackData.wouldRecommend || null,
+            recommendationReason: feedbackData.recommendationReason || null,
+          })
+          .returning();
+
+        console.log('SUCCESS: Feedback saved to Supabase database with ID:', result[0].id);
+        return result[0]; // Return Supabase result if successful
+      } catch (error) {
+        console.error('Supabase error creating feedback, but fallback succeeded:', error);
+        this.isConnected = false; // Mark connection as failed for future requests
+      }
+    } else {
+      console.log('Supabase not connected - feedback only saved to fallback storage');
     }
     
-    try {
-      const result = await this.db
-        .insert(feedback)
-        .values({
-          ...feedbackData,
-          improvements: feedbackData.improvements || null,
-          mostValuable: feedbackData.mostValuable || null,
-          wouldRecommend: feedbackData.wouldRecommend || null,
-          recommendationReason: feedbackData.recommendationReason || null,
-        })
-        .returning();
-
-      return result[0];
-    } catch (error) {
-      console.error('Supabase error creating feedback, using fallback:', error);
-      return this.fallbackStorage.createFeedback(feedbackData);
-    }
+    // Return fallback result if Supabase failed or not connected
+    return fallbackResult;
   }
 
   async getAllFeedback(): Promise<Feedback[]> {

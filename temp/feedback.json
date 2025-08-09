@@ -85,5 +85,16 @@
     "wouldRecommend": "yes",
     "recommendationReason": "Because it's good!",
     "createdAt": "2025-08-09T04:13:08.666Z"
+  },
+  {
+    "id": 9,
+    "sessionId": "test-feedback-123",
+    "rating": 5,
+    "helpfulness": 4,
+    "improvements": "More examples would be helpful",
+    "mostValuable": "The step-by-step workflow guidance",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Very comprehensive and easy to follow",
+    "createdAt": "2025-08-09T05:03:17.523Z"
   }
 ]
