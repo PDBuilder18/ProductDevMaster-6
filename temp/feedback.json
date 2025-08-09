@@ -129,5 +129,27 @@
     "wouldRecommend": "yes",
     "recommendationReason": "Data is guaranteed to be saved",
     "createdAt": "2025-08-09T05:11:46.356Z"
+  },
+  {
+    "id": 13,
+    "sessionId": "TgB_Hb_uWq-GkcdFJUVJR",
+    "rating": 10,
+    "helpfulness": 10,
+    "improvements": "Everything is good!",
+    "mostValuable": "ai-insights",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Because it's good!",
+    "createdAt": "2025-08-09T05:13:02.683Z"
+  },
+  {
+    "id": 14,
+    "sessionId": "workflow-test-full",
+    "rating": 9,
+    "helpfulness": 10,
+    "improvements": "The workflow test was comprehensive and thorough!",
+    "mostValuable": "ai-insights",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Complete end-to-end workflow with AI assistance works perfectly",
+    "createdAt": "2025-08-09T05:14:59.450Z"
   }
 ]

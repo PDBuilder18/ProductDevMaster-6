@@ -1287,7 +1287,7 @@
       }
     },
     "createdAt": "2025-08-09T03:46:22.903Z",
-    "updatedAt": "2025-08-09T05:07:49.809Z"
+    "updatedAt": "2025-08-09T05:13:02.869Z"
   },
   {
     "id": 28,
@@ -1310,5 +1310,182 @@
     "data": {},
     "createdAt": "2025-08-09T05:12:15.086Z",
     "updatedAt": "2025-08-09T05:12:15.086Z"
+  },
+  {
+    "id": 30,
+    "sessionId": "workflow-test-full",
+    "currentStage": "export",
+    "completedStages": [
+      "market-research",
+      "root-cause-analysis",
+      "existing-solutions",
+      "use-case-definition",
+      "export",
+      "prioritization",
+      "feedback"
+    ],
+    "conversationHistory": [],
+    "data": {
+      "marketResearch": {
+        "findings": {}
+      },
+      "rootCause": {
+        "causes": [
+          {
+            "level": 1,
+            "question": "Why is the problem labeled as 'undefined'?",
+            "answer": "Because the issue has not been clearly defined or recognized."
+          },
+          {
+            "level": 2,
+            "question": "Why has the issue not been clearly defined or recognized?",
+            "answer": "Because there is a lack of information or data about the issue at hand."
+          },
+          {
+            "level": 3,
+            "question": "Why is there a lack of information or data about the issue?",
+            "answer": "Because there are no systematic processes in place to collect and analyze relevant information."
+          },
+          {
+            "level": 4,
+            "question": "Why are there no systematic processes in place?",
+            "answer": "Because there has been insufficient attention or priority given to establishing a problem identification framework."
+          },
+          {
+            "level": 5,
+            "question": "Why has insufficient attention been given to establishing a problem identification framework?",
+            "answer": "Because there may be a lack of resources or awareness about the benefits of such frameworks."
+          }
+        ],
+        "primaryCause": "The fundamental root cause identified is a lack of methodologies and frameworks for systematic problem identification and analysis."
+      },
+      "existingSolutions": {
+        "solutions": [
+          {
+            "name": "Research Framework",
+            "description": "Use this framework to identify existing solutions in your market",
+            "pros": [
+              "Systematic approach to competitive analysis",
+              "Helps identify market gaps and opportunities",
+              "Provides baseline for feature comparison"
+            ],
+            "cons": [
+              "Requires manual research effort",
+              "May miss newer or niche solutions",
+              "Analysis quality depends on research depth"
+            ],
+            "pricing": "Research tools: G2 ($), Crunchbase ($), industry reports ($$)",
+            "targetAudience": "Entrepreneurs conducting market validation"
+          }
+        ],
+        "gaps": [
+          "Automated solution that scans for newer or emerging market solutions to ensure up-to-date analysis.",
+          "Tool that integrates competitive analysis with real-time industry trend monitoring to provide ongoing insights.",
+          "User-friendly platform that combines manual research effort with AI-driven insights for a more comprehensive understanding."
+        ]
+      },
+      "useCase": {
+        "narrative": "Jane Thompson, a project manager at Innovatech Solutions, arrives at her Boston office at 8:45 AM on Monday, facing a crucial deadline. The high-stakes project, valued at $500,000, needs a detailed progress report by noon to secure the next financing round. Jane's emotional state is a mix of pressure and determination, battling against time constraints typical in the fast-paced tech industry. Her morning coffee in hand, she settles into her workspace characterized by a dual-monitor setup, stacks of reports, and Post-its outlining critical tasks. This setting reflects the intense environment she navigates daily. Jane's primary goal is efficiency—delivering quality insights swiftly. Business metrics drive her focus: reducing operational delays by 20% and maintaining client satisfaction ratings above 90%. Success hinges on leveraging her project management tool, TeamTrack Pro, which integrates seamlessly with accounting software like QuickBooks and communication platforms like Slack, marking a crucial intersection of technology and productivity in her workflow.",
+        "steps": [
+          {
+            "step": 1,
+            "action": "Jane logs into TeamTrack Pro through her desktop interface, greeted by a dashboard summarizing key project metrics.",
+            "outcome": "She notes a slight delay in the previous week’s deliverables, causing a brief moment of anxiety. However, the centralized overview reassures her of the project's overall health, highlighting 80% task completion."
+          },
+          {
+            "step": 2,
+            "action": "She navigates to the 'Reports' section, selecting 'Generate New Report'. Jane inputs parameters: project name, timeline (March 1- March 31), and team contributions.",
+            "outcome": "The system populates initial data visualizations. Jane feels a sense of relief seeing visual confirmation that key performance indicators are trending positively."
+          },
+          {
+            "step": 3,
+            "action": "Spotting missing entries on team contributions, Jane pings Sam, the lead developer, on Slack asking for updates on his tasks’ status.",
+            "outcome": "Sam responds quickly with the necessary updates. Collaborating in real-time, they fill gaps directly into TeamTrack Pro, boosting her confidence in accurate reporting."
+          },
+          {
+            "step": 4,
+            "action": "Jane integrates financial figures from QuickBooks into the report to demonstrate budget adherence, crucial for stakeholder transparency.",
+            "outcome": "The seamless data import saves her two hours, highlighting a 25% increase in report generation efficiency compared to last quarter."
+          },
+          {
+            "step": 5,
+            "action": "She scrutinizes team performance metrics, adjusting for anomalies and aligning them with individual objectives.",
+            "outcome": "Identifying underperformance trends, she plans a meeting to realign team goals. The clarity prevents potential 10% slippage in project schedule."
+          },
+          {
+            "step": 6,
+            "action": "Jane tweaks visual elements in the report for impact: creating charts for timeline milestones and budget spending.",
+            "outcome": "Her attention to detail pays off, ensuring that the report is not only informative but also visually engaging, which she hopes will impress the stakeholders."
+          },
+          {
+            "step": 7,
+            "action": "A sudden server glitch occurs, causing a temporary hold-up in report access. Jane uses the saved offline backup on her local drive.",
+            "outcome": "Mitigating the potential crisis with proactive measures avoids missing the deadline, maintaining her composure despite the setback."
+          },
+          {
+            "step": 8,
+            "action": "She submits the final report through the secure client portal at 11:50 AM, 10 minutes ahead of the deadline.",
+            "outcome": "Jane achieves a sense of accomplishment and anticipates positive feedback, contributing to her goal of sustaining a 95% client satisfaction rating."
+          },
+          {
+            "step": 9,
+            "action": "Post-submission, Jane schedules a debrief with her team to address the identified issues and brainstorm solutions.",
+            "outcome": "This proactive engagement fosters a learning environment and mitigates future risks, reinforcing team dynamics and project success."
+          },
+          {
+            "step": 10,
+            "action": "Jane logs out of TeamTrack Pro and takes a moment to reflect on the morning's challenges.",
+            "outcome": "The smooth operation of integrated tools has radically improved her workflow, emphasizing the importance of reliable tech support in hitting business objectives. Anticipating the afternoon's strategic meeting, she feels empowered and ready."
+          }
+        ]
+      },
+      "prioritization": {
+        "method": "RICE",
+        "features": [
+          {
+            "name": "Customer database",
+            "description": "Central database for all customer information",
+            "reach": 8,
+            "impact": 9,
+            "confidence": 0.9,
+            "effort": 8,
+            "score": 8.1,
+            "priority": "must-have"
+          },
+          {
+            "name": "Order tracking",
+            "description": "Track customer orders and purchase history",
+            "reach": 7,
+            "impact": 8,
+            "confidence": 0.85,
+            "effort": 7,
+            "score": 6.8,
+            "priority": "must-have"
+          },
+          {
+            "name": "Automated follow-ups",
+            "description": "Send automated emails to customers",
+            "reach": 6,
+            "impact": 6,
+            "confidence": 0.8,
+            "effort": 5,
+            "score": 5.76,
+            "priority": "should-have"
+          },
+          {
+            "name": "Sales analytics",
+            "description": "Dashboard showing sales metrics and trends",
+            "reach": 5,
+            "impact": 5,
+            "confidence": 0.75,
+            "effort": 6,
+            "score": 3.125,
+            "priority": "could-have"
+          }
+        ]
+      }
+    },
+    "createdAt": "2025-08-09T05:14:18.954Z",
+    "updatedAt": "2025-08-09T05:14:59.451Z"
   }
 ]
