@@ -65,6 +65,14 @@ export default function Conversation() {
           <ProgressStepper />
         </div>
 
+        {/* Debug Info - Remove in production */}
+        <div className="max-w-4xl mx-auto mb-4 p-4 bg-yellow-100 text-sm">
+          <strong>Debug:</strong> 
+          <div>Current Stage: {session?.currentStage}</div>
+          <div>Current Step: {currentStep}</div>
+          <div>Completed Steps: {JSON.stringify(completedSteps)}</div>
+        </div>
+
         {/* Workflow Step Content */}
         <div className="max-w-4xl mx-auto">
           {renderCurrentStep(currentStep, session)}
