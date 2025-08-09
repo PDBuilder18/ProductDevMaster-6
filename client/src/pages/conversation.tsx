@@ -1,13 +1,23 @@
 import { useEffect } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useWorkflow } from "@/hooks/use-workflow";
-import { ChatInterface } from "@/components/conversation/chat-interface";
-import { KnowledgeGraphProgress } from "@/components/conversation/knowledge-graph-progress";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Loader2, Sparkles } from "lucide-react";
 
+// Import all workflow step components (named exports)
+import { Step1Problem } from "@/components/workflow/step-1-problem";
+import { Step2MarketResearch } from "@/components/workflow/step-2-market-research";
+import { Step3RootCause } from "@/components/workflow/step-3-root-cause";
+import { Step4ExistingSolutions } from "@/components/workflow/step-4-existing-solutions";
+import { Step5ICP } from "@/components/workflow/step-5-icp";
+import { Step6UseCase } from "@/components/workflow/step-6-use-case";
+import { Step7Requirements } from "@/components/workflow/step-7-requirements";
+import { Step8Prioritization } from "@/components/workflow/step-8-prioritization";
+import { Step9Export } from "@/components/workflow/step-9-export";
+import { Step10Feedback } from "@/components/workflow/step-10-feedback";
+import { ProgressStepper } from "@/components/workflow/progress-stepper";
+
 export default function Conversation() {
-  const { session, isLoading, error } = useWorkflow();
+  const { session, isLoading, currentStep, completedSteps } = useWorkflow();
 
   // Auto-create session on page load
   useEffect(() => {
@@ -27,22 +37,7 @@ export default function Conversation() {
     );
   }
 
-  if (error) {
-    return (
-      <div className="flex items-center justify-center h-screen">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle className="text-red-600">Error</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p className="text-sm text-muted-foreground">
-              Unable to start your session. Please refresh the page and try again.
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+
 
   if (!session) {
     return null;
@@ -65,21 +60,34 @@ export default function Conversation() {
           </p>
         </div>
 
-        {/* Main Content */}
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
-          {/* Progress Sidebar */}
-          <div className="lg:col-span-1">
-            <KnowledgeGraphProgress sessionId={session.sessionId} />
-          </div>
+        {/* Progress Stepper */}
+        <div className="mb-8">
+          <ProgressStepper />
+        </div>
 
-          {/* Chat Interface */}
-          <div className="lg:col-span-3">
-            <div className="h-[calc(100vh-200px)] min-h-[600px]">
-              <ChatInterface sessionId={session.sessionId} />
-            </div>
-          </div>
+        {/* Workflow Step Content */}
+        <div className="max-w-4xl mx-auto">
+          {renderCurrentStep(currentStep, session)}
         </div>
       </div>
     </div>
   );
+}
+
+// Render the appropriate step component based on current step
+function renderCurrentStep(currentStep: number, session: any) {
+  const stepComponents = {
+    1: <Step1Problem />,
+    2: <Step2MarketResearch />,
+    3: <Step3RootCause />,
+    4: <Step4ExistingSolutions />,
+    5: <Step5ICP />,
+    6: <Step6UseCase />,
+    7: <Step7Requirements />,
+    8: <Step8Prioritization />,
+    9: <Step9Export />,
+    10: <Step10Feedback />
+  };
+
+  return stepComponents[currentStep as keyof typeof stepComponents] || stepComponents[1];
 }
