@@ -96,5 +96,38 @@
     "wouldRecommend": "yes",
     "recommendationReason": "Very comprehensive and easy to follow",
     "createdAt": "2025-08-09T05:03:17.523Z"
+  },
+  {
+    "id": 10,
+    "sessionId": "TgB_Hb_uWq-GkcdFJUVJR",
+    "rating": 10,
+    "helpfulness": 10,
+    "improvements": "Everything is good!",
+    "mostValuable": "ai-insights",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Because it's good!",
+    "createdAt": "2025-08-09T05:06:09.057Z"
+  },
+  {
+    "id": 11,
+    "sessionId": "TgB_Hb_uWq-GkcdFJUVJR",
+    "rating": 10,
+    "helpfulness": 10,
+    "improvements": "Everything is good!",
+    "mostValuable": "ai-insights",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Because it's good!",
+    "createdAt": "2025-08-09T05:07:49.648Z"
+  },
+  {
+    "id": 12,
+    "sessionId": "final-test-123",
+    "rating": 5,
+    "helpfulness": 5,
+    "improvements": "This is working perfectly now!",
+    "mostValuable": "The reliable data storage",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Data is guaranteed to be saved",
+    "createdAt": "2025-08-09T05:11:46.356Z"
   }
 ]

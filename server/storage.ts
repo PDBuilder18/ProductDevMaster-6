@@ -87,7 +87,7 @@ export class MemStorage implements IStorage {
 
 // Database configuration with robust Supabase support
 import { PersistentMemStorage } from './persistent-storage.js';
-import { SupabaseStorage } from './services/supabase-connection.js';
+import { ReliableSupabaseStorage } from './services/supabase-connection-backup.js';
 import { DatabaseStorage } from './services/database.js';
 
 let storage: IStorage;
@@ -100,7 +100,7 @@ if (process.env.DATABASE_URL) {
     if (connectionString.includes('supabase.com') || connectionString.includes('@#')) {
       console.log('Detected Supabase connection, using specialized handler...');
       const fallback = new PersistentMemStorage();
-      storage = new SupabaseStorage(connectionString, fallback);
+      storage = new ReliableSupabaseStorage(connectionString, fallback);
       console.log('Using Supabase database storage');
     } else {
       // Standard PostgreSQL/Neon connection

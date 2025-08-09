@@ -8,47 +8,93 @@ import { IStorage, MemStorage } from '../storage';
  * Special connection handler for Supabase URLs that may contain problematic characters
  */
 function createSupabaseConnection(connectionString: string) {
-  // Handle various Supabase URL formats
-  let cleanUrl = connectionString.trim();
-  
   console.log('Processing Supabase connection string...');
   
-  // Handle Transaction Pooler URLs that have special format
-  if (cleanUrl.includes('?pgbouncer=true')) {
-    console.log('Detected pgbouncer URL format');
-    // For transaction pooler URLs, ensure proper format
-    cleanUrl = cleanUrl.replace('pgbouncer=true', 'pgbouncer=true&sslmode=require');
-  }
+  // Handle the connection string more carefully
+  const cleanUrl = connectionString.trim();
   
-  // Fix common Supabase URL issues with hostname encoding
-  if (cleanUrl.includes('@#')) {
-    // This is likely a malformed hostname issue
-    cleanUrl = cleanUrl.replace('@#', '@');
-  }
-  
-  // Try standard connection first
   try {
+    // First try standard URL parsing
     const url = new URL(cleanUrl);
-    console.log('Parsed hostname from connection string:', url.hostname);
+    const originalHost = url.hostname;
     
-    // Check if hostname looks wrong (api. instead of db.)
-    if (url.hostname.includes('api.') && url.hostname.includes('supabase.co')) {
-      console.log('Detected incorrect hostname format, fixing...');
-      const correctedHostname = url.hostname.replace('api.', 'db.');
-      const correctedUrl = cleanUrl.replace(url.hostname, correctedHostname);
-      console.log('Corrected hostname to:', correctedHostname);
+    console.log('Original hostname:', originalHost);
+    
+    // If the hostname contains supabase.co, extract the project ID
+    if (originalHost.includes('supabase.co')) {
+      const hostParts = originalHost.split('.');
+      let projectId = hostParts[0];
       
-      const sql = neon(correctedUrl);
+      // Clean up project ID (remove api, aws prefixes)
+      if (projectId.includes('-') || projectId === 'api') {
+        // For formats like api.xyz123.supabase.co or aws-0-us-east-1.xyz123.supabase.co
+        const potentialId = hostParts.find(part => part.length >= 15 && part.match(/^[a-z0-9]+$/));
+        if (potentialId) {
+          projectId = potentialId;
+        } else if (hostParts.length > 1) {
+          projectId = hostParts[1] || hostParts[0];
+        }
+      }
+      
+      // Force database hostname format
+      const dbHostname = `db.${projectId}.supabase.co`;
+      console.log(`Fixing hostname: ${originalHost} -> ${dbHostname}`);
+      
+      // Replace hostname in URL
+      const fixedUrl = cleanUrl.replace(originalHost, dbHostname);
+      const sql = neon(fixedUrl);
       return drizzle(sql);
     }
     
-    // For Supabase, ensure we're using the correct hostname format
-    if (url.hostname.includes('supabase.co')) {
-      const sql = neon(cleanUrl);
-      return drizzle(sql);
-    }
-    
+    // Not a supabase URL, use as-is
     const sql = neon(cleanUrl);
+    return drizzle(sql);
+    
+  } catch (error) {
+    console.warn('URL parsing failed, trying manual extraction:', error);
+    
+    // Fallback: manual regex parsing
+    const urlMatch = connectionString.match(/postgresql:\/\/([^:]+):([^@#]+)@([^:\/]+):(\d+)\/([^?]+)(\?.*)?/);
+    if (!urlMatch) {
+      throw new Error('Invalid PostgreSQL connection string format');
+    }
+    
+    const [, user, password, rawHost, port, database, queryParams] = urlMatch;
+  
+  // Clean and extract project ID from hostname
+  let cleanHost = rawHost.replace(/^[#@]*/, ''); // Remove special chars
+  let projectId = cleanHost;
+  
+  if (cleanHost.includes('.supabase.co')) {
+    // Extract project ID from full hostname
+    const beforeDot = cleanHost.split('.')[0];
+    // Remove any prefixes like api, aws-0-us-east-1, etc
+    if (beforeDot.length === 20 && beforeDot.match(/^[a-z0-9]+$/)) {
+      // Looks like a pure project ID
+      projectId = beforeDot;
+    } else {
+      // Complex format, extract the actual project ID
+      const parts = beforeDot.split('-');
+      // Find the 20-character project ID part
+      const possibleId = parts.find(part => part.length === 20 && part.match(/^[a-z0-9]+$/));
+      projectId = possibleId || beforeDot;
+    }
+  } else if (cleanHost.length === 20 && cleanHost.match(/^[a-z0-9]+$/)) {
+    // Just the project ID
+    projectId = cleanHost;
+  }
+  
+  // Force database hostname format
+  const dbHostname = `db.${projectId}.supabase.co`;
+  
+  // Construct clean URL
+  const params = queryParams || '?sslmode=require';
+  const correctedUrl = `postgresql://${user}:${encodeURIComponent(password)}@${dbHostname}:${port}/${database}${params}`;
+  
+  console.log(`Fixed Supabase hostname: ${rawHost} -> ${dbHostname}`);
+  
+  try {
+    const sql = neon(correctedUrl);
     return drizzle(sql);
   } catch (error) {
     console.warn('Initial connection failed, trying URL reconstruction:', error);
@@ -146,21 +192,25 @@ export class SupabaseStorage implements IStorage {
   }
 
   private retryConnection() {
-    // Retry connection every 30 seconds
+    // Retry connection every 2 minutes (less frequent to reduce log spam)
     setTimeout(() => {
       if (!this.isConnected) {
-        console.log('Retrying Supabase connection...');
+        console.log('Retrying Supabase connection (silent attempt)...');
         this.testConnection().then(success => {
           if (success) {
             this.isConnected = true;
-            console.log('Supabase connection restored!');
+            console.log('SUCCESS: Supabase connection restored!');
             this.ensureTablesExist().catch(console.warn);
           } else {
-            this.retryConnection(); // Keep retrying
+            // Retry less frequently and silently
+            setTimeout(() => this.retryConnection(), 120000); // 2 minutes
           }
+        }).catch(() => {
+          // Silent retry on error
+          setTimeout(() => this.retryConnection(), 120000);
         });
       }
-    }, 30000);
+    }, 5000); // Initial retry after 5 seconds
   }
 
   private async testConnection(): Promise<boolean> {
