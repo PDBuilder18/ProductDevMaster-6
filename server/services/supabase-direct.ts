@@ -50,7 +50,27 @@ export class DirectSupabaseStorage implements IStorage {
       throw new Error(`Supabase API error: ${response.status} ${error}`);
     }
 
-    return response.json();
+    const data = await response.json();
+    
+    // Convert snake_case to camelCase for frontend compatibility
+    if (Array.isArray(data)) {
+      return data.map(item => this.convertToCamelCase(item));
+    } else if (typeof data === 'object' && data !== null) {
+      return this.convertToCamelCase(data);
+    }
+    
+    return data;
+  }
+
+  private convertToCamelCase(obj: any): any {
+    if (typeof obj !== 'object' || obj === null) return obj;
+    
+    const converted: any = {};
+    for (const [key, value] of Object.entries(obj)) {
+      const camelKey = key.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+      converted[camelKey] = value;
+    }
+    return converted;
   }
 
   async getSession(sessionId: string): Promise<Session | undefined> {

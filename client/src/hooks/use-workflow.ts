@@ -86,16 +86,8 @@ export function useWorkflow() {
     10: "feedback"
   };
 
-  // Debug logging for step calculation
-  console.log('Session data:', session);
-  console.log('Current stage:', session?.currentStage);
-  console.log('Stage to step mapping:', stageToStep);
-  
   const currentStep = session?.currentStage ? stageToStep[session.currentStage as keyof typeof stageToStep] || 1 : 1;
   const completedSteps = session?.completedStages ? session.completedStages.map(stage => stageToStep[stage as keyof typeof stageToStep]).filter(Boolean) : [];
-  
-  console.log('Calculated current step:', currentStep);
-  console.log('Calculated completed steps:', completedSteps);
   
 
   const workflowData = session?.data || {};
