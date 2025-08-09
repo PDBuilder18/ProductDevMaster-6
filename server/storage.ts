@@ -97,16 +97,19 @@ import { DatabaseStorage } from './services/database.js';
 
 let storage: IStorage;
 
-if (process.env.DATABASE_URL) {
-  const connectionString = process.env.DATABASE_URL;
-  
+// Priority: SUPABASE_DATABASE_URL > DATABASE_URL 
+const supabaseUrl = process.env.SUPABASE_DATABASE_URL;
+const databaseUrl = process.env.DATABASE_URL;
+const connectionString = supabaseUrl || databaseUrl;
+
+if (connectionString) {
   try {
-    // Check if this is a Supabase URL (has supabase.com in hostname)
-    if (connectionString.includes('supabase.com') || connectionString.includes('@#')) {
+    // Check if this is a Supabase URL (has supabase.com in hostname or explicitly set as SUPABASE_DATABASE_URL)
+    if (supabaseUrl || connectionString.includes('supabase.com') || connectionString.includes('@#')) {
       console.log('Detected Supabase connection, using specialized handler...');
       const fallback = new PersistentMemStorage();
       storage = new ReliableSupabaseStorage(connectionString, fallback);
-      console.log('Using Supabase database storage');
+      console.log(`Using Supabase database storage${supabaseUrl ? ' (SUPABASE_DATABASE_URL)' : ' (DATABASE_URL)'}`);
     } else {
       // Standard PostgreSQL/Neon connection
       console.log('Using standard PostgreSQL connection...');
