@@ -146,9 +146,20 @@ export class DirectSupabaseStorage implements IStorage {
     try {
       console.log('💬 Creating feedback in Supabase via REST API:', feedbackData);
       
+      // Convert camelCase to snake_case for database
+      const snakeCaseFeedback = {
+        session_id: feedbackData.sessionId,
+        rating: feedbackData.rating,
+        helpfulness: feedbackData.helpfulness,
+        improvements: feedbackData.improvements,
+        most_valuable: feedbackData.mostValuable,
+        would_recommend: feedbackData.wouldRecommend,
+        recommendation_reason: feedbackData.recommendationReason,
+      };
+      
       const result = await this.makeRequest('/feedback', {
         method: 'POST',
-        body: JSON.stringify(feedbackData),
+        body: JSON.stringify(snakeCaseFeedback),
       });
 
       console.log('✅ Feedback saved to Supabase with ID:', result[0].id);
