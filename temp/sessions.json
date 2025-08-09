@@ -566,12 +566,376 @@
   {
     "id": 24,
     "sessionId": "Dm_Um1lmuFI5-odhvT6P9",
-    "currentStage": "problem-discovery",
-    "completedStages": [],
+    "currentStage": "feedback",
+    "completedStages": [
+      "problem-analysis",
+      "market-research",
+      "root-cause-analysis",
+      "existing-solutions",
+      "customer-profile",
+      "use-case-definition",
+      "product-requirements",
+      "prioritization",
+      "export",
+      "feedback"
+    ],
     "conversationHistory": [],
-    "data": {},
+    "data": {
+      "problemStatement": {
+        "original": "Graduate students in computer science who are working full-time face significant challenges in balancing their academic responsibilities with work commitments. These students often struggle with managing simultaneous deadlines for school projects, assignments, and exams, as well as work-related projects. Currently, the strategies and tools they have tried, such as relying on class textbooks and materials, have proven ineffective. Additionally, work deadlines frequently overlap with study time, further hindering their ability to manage both spheres effectively.",
+        "refined": "Graduate students in computer science who are working full-time face significant challenges in balancing their academic responsibilities with work commitments. These students often struggle with managing simultaneous deadlines for school projects, assignments, and exams, as well as work-related projects. Currently, the strategies and tools they have tried, such as relying on class textbooks and materials, have proven ineffective. Additionally, work deadlines frequently overlap with study time, further hindering their ability to manage both spheres effectively.",
+        "aiSuggestions": []
+      },
+      "marketResearch": {
+        "permission": true,
+        "existingData": "",
+        "findings": {
+          "marketSize": "The global market for educational technology was valued at $227 billion in 2022 with expectations to reach $404 billion by 2027, growing at a CAGR of 16.3%. Within this, the niche market for solutions specifically targeting working graduate students is estimated to be around $2.5 billion. The Target Addressable Market (TAM) includes all graduate students worldwide (approximately 3.1 million students), the Serviceable Available Market (SAM) focuses on those studying computer science while working full-time, estimated at 250,000 students, and the Serviceable Obtainable Market (SOM) encompasses those actively seeking technology solutions estimated at around 100,000 students.",
+          "competitors": [
+            "Coursera: Offers flexible online courses suitable for balancing work and study, priced per course or with subscription models. Pros: Large course variety, flexibility; Cons: Requires self-discipline, limited interaction with instructors.",
+            "Asana: A project management tool used by many professionals to manage academic and work projects simultaneously. Pros: User-friendly interface, robust collaboration features; Cons: Can become complex, may require time to set up effectively.",
+            "Unicheck: Provides a plagiarism checker which helps students ensure the originality of their submissions without dedicating too much time to revisions. Pros: Ease of use, integration with popular LMS; Cons: Primarily focused on plagiarism detection, lacking broader academic management features."
+          ],
+          "trends": [
+            "Increased use of AI-driven personalized learning: AI technologies are enabling more personalized educational experiences, with a projected market growth of 45% annually, enhancing flexibility for full-time working students.",
+            "Rise of micro-credential programs: These short, skill-focused courses help working students build specific competencies, growing 30% in enrollment year-over-year, offering a practical alternative to traditional degrees.",
+            "Shift towards asynchronous learning: Asynchronous online learning environments are becoming more popular, with usage rising by 25% over the last year, allowing students to learn on their own schedule without needing to be present at set times."
+          ],
+          "confidence": 0.8
+        }
+      },
+      "rootCause": {
+        "causes": [
+          {
+            "level": 1,
+            "question": "Why do graduate students working full-time face challenges in balancing academia and work?",
+            "answer": "Because they have simultaneous deadlines for both school projects and work-related tasks."
+          },
+          {
+            "level": 2,
+            "question": "Why do simultaneous deadlines for school and work tasks create challenges?",
+            "answer": "Because managing these deadlines requires effective time management skills and resources that they find lacking."
+          },
+          {
+            "level": 3,
+            "question": "Why do these students find their current time management resources lacking?",
+            "answer": "Because the strategies and tools they have tried, such as relying solely on class textbooks and materials, are not sufficient."
+          },
+          {
+            "level": 4,
+            "question": "Why are class textbooks and materials not sufficient for managing time effectively?",
+            "answer": "Because they do not offer practical guidance on integrating academic and work schedules or improving scheduling flexibility."
+          },
+          {
+            "level": 5,
+            "question": "Why is there a lack of guidance on integrating work and academic schedules?",
+            "answer": "Because there is no specialized support or tools designed specifically for students balancing full-time work and studies that addresses their unique needs."
+          }
+        ],
+        "primaryCause": "The lack of specialized support and tools designed specifically for graduate students balancing full-time work and academic responsibilities that addresses their unique scheduling and time management needs."
+      },
+      "existingSolutions": {
+        "solutions": [
+          {
+            "name": "Research Framework",
+            "description": "Use this framework to identify existing solutions in your market",
+            "pros": [
+              "Systematic approach to competitive analysis",
+              "Helps identify market gaps and opportunities",
+              "Provides baseline for feature comparison"
+            ],
+            "cons": [
+              "Requires manual research effort",
+              "May miss newer or niche solutions",
+              "Analysis quality depends on research depth"
+            ],
+            "pricing": "Research tools: G2 ($), Crunchbase ($), industry reports ($$)",
+            "targetAudience": "Entrepreneurs conducting market validation"
+          }
+        ],
+        "gaps": [
+          "Lack of personalized scheduling software tailored specifically for graduate students who are also working professionals, incorporating both academic and work commitments.",
+          "Insufficient support systems or platforms that facilitate collaboration between students with similar challenges, enabling them to share resources and strategies for managing dual responsibilities.",
+          "Absence of tools that leverage AI or machine learning to predict and manage overlapping deadlines, providing proactive suggestions to optimize time management for both academic and work responsibilities."
+        ]
+      },
+      "icp": {
+        "name": "Full-time Worker & Part-time Grad Student",
+        "description": "A full-time software developer pursuing a part-time master's degree in computer science who struggles to balance work and academic commitments.",
+        "demographics": {
+          "age": "25-35",
+          "jobRole": "Software Developer",
+          "income": "$60,000 - $90,000",
+          "location": "Urban area in North America"
+        },
+        "psychographics": {
+          "goals": [
+            "Advance career in tech by getting a master's degree",
+            "Excel in both work and academic projects",
+            "Maintain a healthy work-life balance"
+          ],
+          "frustrations": [
+            "Overlapping work and study deadlines",
+            "Ineffective time management strategies",
+            "Limited time for personal life and relaxation"
+          ],
+          "values": [
+            "Career advancement",
+            "Continuous learning",
+            "Efficient use of time"
+          ]
+        }
+      },
+      "useCase": {
+        "narrative": "John Carter is a 28-year-old full-time software developer living in bustling Seattle, pursuing a part-time master's degree in computer science at the University of Washington. On a typical Monday morning at 9:00 AM, he finds himself rushing through traffic to reach the office by 10:00 AM. Seattle's weather is characteristically gloomy, adding to John's stress levels as he faces another hectic week. His current project at work is reaching a critical milestone with a looming deadline by Friday, while his academic commitment includes a significant term paper due Thursday and a midterm on Saturday. These simultaneous deadlines are exacerbating his anxiety as he's struggled to find the time management strategies that work for both spheres. John's goal is to excel in his job for potential promotion this yearly review and maintain a GPA of 3.8 or above, essential for future Ph.D. prospects. As he flips through his planner, he notes his satisfaction is dwindling, as previous attempts using textbook scheduling strategies have failed, producing a feeling of constant burnout with little downtime.",
+        "steps": [
+          {
+            "step": 1,
+            "action": "John accesses a Time Management App on his phone at 10:30 AM during a break, specifically designed for working students. He logs in using his work credentials for seamless integration with work-related calendars and receives real-time notifications about deadlines.",
+            "outcome": "The app syncs John's work and university calendars, displaying upcoming meetings, project deadlines, and exam dates on a single timeline. This provides him a snapshot of the week, reducing anxiety as he visualizes all obligations at once."
+          },
+          {
+            "step": 2,
+            "action": "John inputs critical deadlines: work project delivery by Friday, term paper by Thursday, and a midterm on Saturday, along with estimated times required for preparation.",
+            "outcome": "The app generates an optimized schedule, recommending 2-hour focused study blocks each evening and setting aside Saturday morning for last-minute midterm review, freeing up late evenings for relaxation."
+          },
+          {
+            "step": 3,
+            "action": "He sets notifications for each major task, with reminders 24 hours and 2 hours before start times to ensure he stays on track.",
+            "outcome": "Notifications prevent the surprise of impending tasks, giving him control and reducing stress associated with last-minute preparations."
+          },
+          {
+            "step": 4,
+            "action": "Midday, his project team lead schedules an impromptu meeting to discuss a project bug. John updates his app scheduler to reflect this, pushing his evening study session earlier.",
+            "outcome": "The app automatically adjusts his schedule, preserving the integrity of his study routine, ensuring minimal impact on his study prep for the term paper."
+          },
+          {
+            "step": 5,
+            "action": "At 6:00 PM, John collaborates with his team members over a project management tool, uploading the day's progress reports and outlining next steps in their private channel.",
+            "outcome": "Collaborative tools capture real-time updates, increasing team efficiency by 15%, according to the tool's analytics, potentially contributing to an on-time project completion."
+          },
+          {
+            "step": 6,
+            "action": "After dinner at 8:00 PM, John receives a quiet notification to begin his study session, prompting him to gather his materials.",
+            "outcome": "This structured approach shifts his focus effortlessly onto academic tasks, maximizing concentration and ensuring 50% more efficient use of his study time, measured via the app's focus tracking."
+          },
+          {
+            "step": 7,
+            "action": "John uses an AI-enabled note-taking tool to summarize key concepts from his readings efficiently.",
+            "outcome": "The tool produces condensed notes with highlights on major theories and algorithms, cutting review time by 30% while enhancing retention rates."
+          },
+          {
+            "step": 8,
+            "action": "On Thursday afternoon, John conducts a video conference with his university study group to discuss the upcoming midterm. He inputs meeting minutes directly into the app.",
+            "outcome": "The app syncs this data with his study calendar, seamlessly coordinating group study agreements, preventing miscommunications and reinforcing clarity on assigned topics."
+          },
+          {
+            "step": 9,
+            "action": "At 10:00 PM, he receives a productivity summary from his app detailing time spent on work and study, providing insights into his time allocation across the week.",
+            "outcome": "This feature provides John with a visual breakdown of his productivity, showing a 20% increase in efficiency, which bolsters his confidence and assures him he's on the right track."
+          },
+          {
+            "step": 10,
+            "action": "As the midterm approaches, John uses a last-minute revision app that prioritizes lecture topics based on potential exam inclusion.",
+            "outcome": "The app reviews past exam papers and identifies critical patterns, assisting John in focusing on high-priority areas; logic suggests a possible 15% higher performance by targeting key topics effectively."
+          },
+          {
+            "step": 11,
+            "action": "Saturday comes, and John faces his midterm with a reduced stress threshold, thanks to the structured planning and efficient studying.",
+            "outcome": "Post-exam, he feels a sense of accomplishment as initial feedback indicates he performed well. This success boosts his GPA prospects significantly."
+          },
+          {
+            "step": 12,
+            "action": "John reflects on the tools and strategies that aided his week, deciding to continue using them for seamless work-study balance.",
+            "outcome": "He experiences significant relief, with an improved work-life balance, a 30% increase in available time for personal life, and a newfound confidence that he can maintain his current trajectory in both career and academics."
+          }
+        ]
+      },
+      "productRequirements": {
+        "features": [
+          {
+            "name": "Integrated Calendar Synchronization",
+            "description": "A feature that allows users to log in with work credentials and sync their work and academic calendars to provide a unified timeline of all obligations, reducing anxiety by visualizing schedules in one place.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Optimized Schedule Generator",
+            "description": "The app automatically generates a personalized, optimized schedule based on inputted deadlines and estimated preparation times, recommending focused study blocks and rest periods to maximize efficiency and minimize burnout.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Advanced Notification System",
+            "description": "Provides users with customizable notifications for important tasks, with options for reminders at 24 hours and 2 hours before task start times, keeping users on track and reducing last-minute preparation stress.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Dynamic Scheduling Adjustment",
+            "description": "Automatically adjusts and updates the schedule when unexpected meetings or events occur, ensuring minimal impact on planned study or work preparation routines.",
+            "priority": "must-have"
+          },
+          {
+            "name": "Collaborative Task Management",
+            "description": "Integrates with project management tools to enable real-time collaboration and progress tracking within teams, enhancing team efficiency and accuracy.",
+            "priority": "should-have"
+          },
+          {
+            "name": "Focus Tracking and Analytics",
+            "description": "Monitors study sessions and provides users feedback on efficiency, helping improve focus and productivity over time, with visualization of time allocation and productivity statistics.",
+            "priority": "must-have"
+          },
+          {
+            "name": "AI-Powered Note Summarization",
+            "description": "Uses AI to condense reading material into easily digestible notes, emphasizing major theories and concepts to facilitate faster review and retention.",
+            "priority": "should-have"
+          },
+          {
+            "name": "Seamless Study Group Integration",
+            "description": "Allows users to input notes and meeting minutes directly into the app, coordinating study group activities and schedules to avoid conflicts and enhance clarity on tasks.",
+            "priority": "could-have"
+          },
+          {
+            "name": "Exam Topic Prioritization Tool",
+            "description": "Utilizes past exam papers to predict high-priority topics for upcoming exams, allowing users to focus their revision efforts on areas most likely to appear in exams.",
+            "priority": "could-have"
+          },
+          {
+            "name": "Productivity Summary",
+            "description": "End-of-day summary feature that details time spent on work and study tasks, providing insights into time allocation and identifying areas for potential efficiency improvements.",
+            "priority": "should-have"
+          }
+        ],
+        "functions": [
+          "User Authentication and Integration",
+          "Calendar and Task Management",
+          "Notification System",
+          "Schedule Automation and Adjustment",
+          "Collaboration and Communication Tools",
+          "Efficiency Tracking and Analytics",
+          "AI-driven Content Processing"
+        ],
+        "constraints": [
+          "Technical: Integration capability with existing popular calendar and project management tools such as Google Calendar and Trello.",
+          "Business: Ensure the app remains user-friendly and accessible for both tech-savvy users and those less familiar with digital productivity tools."
+        ]
+      },
+      "prioritization": {
+        "method": "RICE",
+        "features": [
+          {
+            "name": "Integrated Calendar Synchronization",
+            "description": "A feature that allows users to log in with work credentials and sync their work and academic calendars to provide a unified timeline of all obligations, reducing anxiety by visualizing schedules in one place.",
+            "reach": 9,
+            "impact": 8,
+            "confidence": 0.9,
+            "effort": 6,
+            "ease": 5,
+            "score": 10.8,
+            "priority": "must-have"
+          },
+          {
+            "name": "Advanced Notification System",
+            "description": "Provides users with customizable notifications for important tasks, with options for reminders at 24 hours and 2 hours before task start times, keeping users on track and reducing last-minute preparation stress.",
+            "reach": 7,
+            "impact": 7,
+            "confidence": 0.85,
+            "effort": 5,
+            "ease": 6,
+            "score": 8.33,
+            "priority": "must-have"
+          },
+          {
+            "name": "Optimized Schedule Generator",
+            "description": "The app automatically generates a personalized, optimized schedule based on inputted deadlines and estimated preparation times, recommending focused study blocks and rest periods to maximize efficiency and minimize burnout.",
+            "reach": 8,
+            "impact": 9,
+            "confidence": 0.8,
+            "effort": 7,
+            "ease": 4,
+            "score": 8.23,
+            "priority": "must-have"
+          },
+          {
+            "name": "Focus Tracking and Analytics",
+            "description": "Monitors study sessions and provides users feedback on efficiency, helping improve focus and productivity over time, with visualization of time allocation and productivity statistics.",
+            "reach": 7,
+            "impact": 6,
+            "confidence": 0.8,
+            "effort": 6,
+            "ease": 5,
+            "score": 5.6,
+            "priority": "must-have"
+          },
+          {
+            "name": "Dynamic Scheduling Adjustment",
+            "description": "Automatically adjusts and updates the schedule when unexpected meetings or events occur, ensuring minimal impact on planned study or work preparation routines.",
+            "reach": 6,
+            "impact": 8,
+            "confidence": 0.8,
+            "effort": 7,
+            "ease": 4,
+            "score": 5.49,
+            "priority": "must-have"
+          },
+          {
+            "name": "Productivity Summary",
+            "description": "End-of-day summary feature that details time spent on work and study tasks, providing insights into time allocation and identifying areas for potential efficiency improvements.",
+            "reach": 6,
+            "impact": 5,
+            "confidence": 0.7,
+            "effort": 5,
+            "ease": 5,
+            "score": 4.2,
+            "priority": "should-have"
+          },
+          {
+            "name": "Exam Topic Prioritization Tool",
+            "description": "Utilizes past exam papers to predict high-priority topics for upcoming exams, allowing users to focus their revision efforts on areas most likely to appear in exams.",
+            "reach": 4,
+            "impact": 6,
+            "confidence": 0.6,
+            "effort": 5,
+            "ease": 5,
+            "score": 2.88,
+            "priority": "could-have"
+          },
+          {
+            "name": "AI-Powered Note Summarization",
+            "description": "Uses AI to condense reading material into easily digestible notes, emphasizing major theories and concepts to facilitate faster review and retention.",
+            "reach": 5,
+            "impact": 7,
+            "confidence": 0.7,
+            "effort": 9,
+            "ease": 2,
+            "score": 2.72,
+            "priority": "should-have"
+          },
+          {
+            "name": "Collaborative Task Management",
+            "description": "Integrates with project management tools to enable real-time collaboration and progress tracking within teams, enhancing team efficiency and accuracy.",
+            "reach": 4,
+            "impact": 7,
+            "confidence": 0.75,
+            "effort": 8,
+            "ease": 3,
+            "score": 2.63,
+            "priority": "should-have"
+          },
+          {
+            "name": "Seamless Study Group Integration",
+            "description": "Allows users to input notes and meeting minutes directly into the app, coordinating study group activities and schedules to avoid conflicts and enhance clarity on tasks.",
+            "reach": 5,
+            "impact": 5,
+            "confidence": 0.7,
+            "effort": 7,
+            "ease": 4,
+            "score": 2.5,
+            "priority": "could-have"
+          }
+        ]
+      }
+    },
     "createdAt": "2025-08-01T07:20:57.448Z",
-    "updatedAt": "2025-08-01T07:20:57.448Z"
+    "updatedAt": "2025-08-09T03:35:05.280Z"
   },
   {
     "id": 25,

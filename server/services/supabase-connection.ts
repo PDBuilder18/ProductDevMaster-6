@@ -13,35 +13,52 @@ function createSupabaseConnection(connectionString: string) {
   
   console.log('Processing Supabase connection string...');
   
-  // Fix common Supabase URL issues
-  if (cleanUrl.includes('@#')) {
-    // Replace @# with @ and encode the # in hostname
-    cleanUrl = cleanUrl.replace('@#', '@');
-    cleanUrl = cleanUrl.replace('#', '%23');
+  // Handle Transaction Pooler URLs that have special format
+  if (cleanUrl.includes('?pgbouncer=true')) {
+    console.log('Detected pgbouncer URL format');
+    // For transaction pooler URLs, ensure proper format
+    cleanUrl = cleanUrl.replace('pgbouncer=true', 'pgbouncer=true&sslmode=require');
   }
   
-  // Try to parse and fix password encoding issues
+  // Fix common Supabase URL issues with hostname encoding
+  if (cleanUrl.includes('@#')) {
+    // This is likely a malformed hostname issue
+    cleanUrl = cleanUrl.replace('@#', '@');
+  }
+  
+  // Try standard connection first
   try {
     const url = new URL(cleanUrl);
     console.log('Connecting to Supabase database:', url.hostname);
     
-    // Test if URL parsing succeeded
+    // For Supabase, ensure we're using the correct hostname format
+    if (url.hostname.includes('supabase.co')) {
+      const sql = neon(cleanUrl);
+      return drizzle(sql);
+    }
+    
     const sql = neon(cleanUrl);
     return drizzle(sql);
   } catch (error) {
-    console.warn('URL parsing failed, trying manual reconstruction:', error);
+    console.warn('Initial connection failed, trying URL reconstruction:', error);
     
     // Extract components manually for problematic URLs
-    const match = connectionString.match(/postgresql:\/\/([^:]+):([^@]+)@([^:\/]+):(\d+)\/(.+)/);
+    const match = connectionString.match(/postgresql:\/\/([^:]+):([^@#]+)@#?([^:\/]+):(\d+)\/(.+)/);
     if (match) {
       const [, user, password, host, port, database] = match;
       
-      // Remove any # and @ characters from hostname that might be leftover from password parsing
-      const cleanHost = host.replace(/^#*@*/, '');
+      // Clean the hostname of any special characters
+      const cleanHost = host.replace(/^[#@]*/, '');
+      
+      // For Supabase, ensure we have the correct hostname format
+      let finalHost = cleanHost;
+      if (cleanHost.includes('supabase') && !cleanHost.includes('.supabase.co')) {
+        finalHost = `db.${cleanHost}.supabase.co`;
+      }
       
       // Construct a clean URL with properly encoded password
-      const reconstructedUrl = `postgresql://${user}:${encodeURIComponent(password)}@${cleanHost}:${port}/${database}`;
-      console.log('Trying reconstructed URL with cleaned hostname:', cleanHost);
+      const reconstructedUrl = `postgresql://${user}:${encodeURIComponent(password)}@${finalHost}:${port}/${database}?sslmode=require`;
+      console.log('Trying reconstructed URL with cleaned hostname:', finalHost);
       
       const sql = neon(reconstructedUrl);
       return drizzle(sql);
@@ -77,7 +94,10 @@ export class SupabaseStorage implements IStorage {
       // Test connection and create tables
       this.testConnection().then(success => {
         if (success) {
-          this.ensureTablesExist().catch(err => {
+          console.log('Supabase connection test passed, creating tables...');
+          this.ensureTablesExist().then(() => {
+            console.log('Supabase tables created successfully');
+          }).catch(err => {
             console.warn('Failed to create tables, using fallback storage:', err);
             this.isConnected = false;
           });
@@ -94,7 +114,8 @@ export class SupabaseStorage implements IStorage {
 
   private async testConnection(): Promise<boolean> {
     try {
-      await this.db.execute('SELECT 1');
+      const result = await this.db.execute('SELECT 1 as test');
+      console.log('Supabase connection test result:', result);
       return true;
     } catch (error) {
       console.error('Supabase connection test failed:', error);
@@ -104,7 +125,9 @@ export class SupabaseStorage implements IStorage {
 
   private async ensureTablesExist(): Promise<void> {
     try {
-      // Create sessions table
+      console.log('Creating Supabase tables...');
+      
+      // Create sessions table with Supabase-compatible timestamp format
       await this.db.execute(`
         CREATE TABLE IF NOT EXISTS sessions (
           id SERIAL PRIMARY KEY,
@@ -113,12 +136,12 @@ export class SupabaseStorage implements IStorage {
           completed_stages TEXT[] NOT NULL DEFAULT '{}',
           conversation_history JSONB[] NOT NULL DEFAULT '{}',
           data JSONB NOT NULL DEFAULT '{}',
-          created_at TIMESTAMP NOT NULL DEFAULT NOW(),
-          updated_at TIMESTAMP NOT NULL DEFAULT NOW()
+          created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
+          updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
         );
       `);
 
-      // Create feedback table
+      // Create feedback table with Supabase-compatible timestamp format
       await this.db.execute(`
         CREATE TABLE IF NOT EXISTS feedback (
           id SERIAL PRIMARY KEY,
@@ -129,11 +152,11 @@ export class SupabaseStorage implements IStorage {
           most_valuable TEXT,
           would_recommend TEXT,
           recommendation_reason TEXT,
-          created_at TIMESTAMP NOT NULL DEFAULT NOW()
+          created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
         );
       `);
 
-      // Create indexes
+      // Create indexes for performance
       await this.db.execute(`
         CREATE INDEX IF NOT EXISTS idx_sessions_session_id ON sessions(session_id);
         CREATE INDEX IF NOT EXISTS idx_sessions_current_stage ON sessions(current_stage);
@@ -141,7 +164,18 @@ export class SupabaseStorage implements IStorage {
         CREATE INDEX IF NOT EXISTS idx_feedback_created_at ON feedback(created_at);
       `);
 
-      console.log('Supabase tables and indexes created successfully');
+      // Enable RLS and create policies for Supabase
+      await this.db.execute(`
+        ALTER TABLE sessions ENABLE ROW LEVEL SECURITY;
+        ALTER TABLE feedback ENABLE ROW LEVEL SECURITY;
+      `);
+      
+      await this.db.execute(`
+        CREATE POLICY IF NOT EXISTS "Allow all operations on sessions" ON sessions FOR ALL USING (true);
+        CREATE POLICY IF NOT EXISTS "Allow all operations on feedback" ON feedback FOR ALL USING (true);
+      `);
+
+      console.log('Supabase tables, indexes, and policies created successfully');
     } catch (error) {
       console.error('Failed to create Supabase tables:', error);
       throw error;
