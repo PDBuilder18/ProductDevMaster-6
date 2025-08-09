@@ -6,6 +6,7 @@ export interface IStorage {
   getSession(sessionId: string): Promise<Session | undefined>;
   createSession(session: InsertSession): Promise<Session>;
   updateSession(sessionId: string, updates: Partial<Omit<Session, 'id' | 'sessionId' | 'createdAt'>>): Promise<Session>;
+  getAllSessions(): Promise<Session[]>;
   
   // Feedback
   createFeedback(feedback: InsertFeedback): Promise<Feedback>;
@@ -74,6 +75,10 @@ export class MemStorage implements IStorage {
     };
     this.feedbacks.set(feedback.id, feedback);
     return feedback;
+  }
+
+  async getAllSessions(): Promise<Session[]> {
+    return Array.from(this.sessions.values()).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }
 
   async getAllFeedback(): Promise<Feedback[]> {

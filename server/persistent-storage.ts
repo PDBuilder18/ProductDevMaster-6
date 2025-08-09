@@ -118,6 +118,10 @@ export class PersistentMemStorage implements IStorage {
     return feedback;
   }
 
+  async getAllSessions(): Promise<Session[]> {
+    return Array.from(this.sessions.values()).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  }
+
   async getAllFeedback(): Promise<Feedback[]> {
     return Array.from(this.feedbacks.values()).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   }

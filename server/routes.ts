@@ -450,6 +450,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get all sessions for admin view
+  app.get("/api/sessions", async (req, res) => {
+    try {
+      const allSessions = await storage.getAllSessions();
+      res.json(allSessions);
+    } catch (error: any) {
+      res.status(500).json({ error: error.message });
+    }
+  });
+
   // Integration status endpoint
   app.get("/api/integrations/status", async (req, res) => {
     try {

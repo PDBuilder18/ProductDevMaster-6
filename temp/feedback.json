@@ -151,5 +151,16 @@
     "wouldRecommend": "yes",
     "recommendationReason": "Complete end-to-end workflow with AI assistance works perfectly",
     "createdAt": "2025-08-09T05:14:59.450Z"
+  },
+  {
+    "id": 15,
+    "sessionId": "TgB_Hb_uWq-GkcdFJUVJR",
+    "rating": 10,
+    "helpfulness": 10,
+    "improvements": "Everything is good!",
+    "mostValuable": "ai-insights",
+    "wouldRecommend": "yes",
+    "recommendationReason": "Because it's good!",
+    "createdAt": "2025-08-09T05:16:49.527Z"
   }
 ]

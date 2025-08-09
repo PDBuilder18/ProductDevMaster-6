@@ -33,6 +33,10 @@ export class ReliableSupabaseStorage implements IStorage {
     return result;
   }
 
+  async getAllSessions(): Promise<Session[]> {
+    return this.fallbackStorage.getAllSessions();
+  }
+
   async getAllFeedback(): Promise<Feedback[]> {
     return this.fallbackStorage.getAllFeedback();
   }
