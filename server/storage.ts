@@ -94,6 +94,7 @@ export class MemStorage implements IStorage {
 import { PersistentMemStorage } from './persistent-storage.js';
 import { ReliableSupabaseStorage } from './services/supabase-connection-backup.js';
 import { RealSupabaseStorage } from './services/real-supabase.js';
+import { DirectSupabaseStorage } from './services/supabase-direct.js';
 import { DatabaseStorage } from './services/database.js';
 
 let storage: IStorage;
@@ -112,9 +113,9 @@ if (connectionString) {
   try {
     // Check if this is a Supabase URL (has supabase.com in hostname or explicitly set as SUPABASE_DATABASE_URL)
     if (supabaseUrl || connectionString.includes('supabase.com')) {
-      console.log('🔗 Using REAL Supabase connection that writes to database...');
-      storage = new RealSupabaseStorage(connectionString);
-      console.log(`✅ Real Supabase database storage${supabaseUrl ? ' (SUPABASE_DATABASE_URL)' : ' (DATABASE_URL)'}`);
+      console.log('🌐 Using Direct Supabase REST API connection...');
+      storage = new DirectSupabaseStorage();
+      console.log(`✅ Direct Supabase API storage${supabaseUrl ? ' (SUPABASE_DATABASE_URL)' : ' (DATABASE_URL)'}`);
     } else {
       // Standard PostgreSQL/Neon connection
       console.log('Using standard PostgreSQL connection...');

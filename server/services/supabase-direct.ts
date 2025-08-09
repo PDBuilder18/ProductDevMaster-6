@@ -55,7 +55,7 @@ export class DirectSupabaseStorage implements IStorage {
 
   async getSession(sessionId: string): Promise<Session | undefined> {
     try {
-      const result = await this.makeRequest(`/sessions?sessionId=eq.${sessionId}&limit=1`);
+      const result = await this.makeRequest(`/sessions?session_id=eq.${sessionId}&limit=1`);
       return result[0];
     } catch (error) {
       console.error('Error getting session:', error);
@@ -70,10 +70,10 @@ export class DirectSupabaseStorage implements IStorage {
       const result = await this.makeRequest('/sessions', {
         method: 'POST',
         body: JSON.stringify({
-          sessionId: sessionData.sessionId,
-          currentStage: sessionData.currentStage || 'problem-discovery',
-          completedStages: sessionData.completedStages || [],
-          conversationHistory: sessionData.conversationHistory || [],
+          session_id: sessionData.sessionId,
+          current_stage: sessionData.currentStage || 'problem-discovery',
+          completed_stages: sessionData.completedStages || [],
+          conversation_history: sessionData.conversationHistory || [],
           data: sessionData.data || {},
         }),
       });
@@ -88,12 +88,17 @@ export class DirectSupabaseStorage implements IStorage {
 
   async updateSession(sessionId: string, updates: Partial<Omit<Session, 'id' | 'sessionId' | 'createdAt'>>): Promise<Session> {
     try {
-      const result = await this.makeRequest(`/sessions?sessionId=eq.${sessionId}`, {
+      // Convert camelCase updates to snake_case for database
+      const snakeCaseUpdates: any = {};
+      if (updates.currentStage) snakeCaseUpdates.current_stage = updates.currentStage;
+      if (updates.completedStages) snakeCaseUpdates.completed_stages = updates.completedStages;
+      if (updates.conversationHistory) snakeCaseUpdates.conversation_history = updates.conversationHistory;
+      if (updates.data) snakeCaseUpdates.data = updates.data;
+      snakeCaseUpdates.updated_at = new Date().toISOString();
+      
+      const result = await this.makeRequest(`/sessions?session_id=eq.${sessionId}`, {
         method: 'PATCH',
-        body: JSON.stringify({
-          ...updates,
-          updatedAt: new Date().toISOString(),
-        }),
+        body: JSON.stringify(snakeCaseUpdates),
       });
 
       if (result.length === 0) {
@@ -110,7 +115,7 @@ export class DirectSupabaseStorage implements IStorage {
 
   async getAllSessions(): Promise<Session[]> {
     try {
-      return await this.makeRequest('/sessions?order=createdAt.desc');
+      return await this.makeRequest('/sessions?order=created_at.desc');
     } catch (error) {
       console.error('Error getting all sessions:', error);
       throw error;
@@ -136,7 +141,7 @@ export class DirectSupabaseStorage implements IStorage {
 
   async getAllFeedback(): Promise<Feedback[]> {
     try {
-      return await this.makeRequest('/feedback?order=createdAt.desc');
+      return await this.makeRequest('/feedback?order=created_at.desc');
     } catch (error) {
       console.error('Error getting all feedback:', error);
       throw error;
