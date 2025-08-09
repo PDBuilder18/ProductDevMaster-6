@@ -93,6 +93,7 @@ export class MemStorage implements IStorage {
 // Database configuration with robust Supabase support
 import { PersistentMemStorage } from './persistent-storage.js';
 import { ReliableSupabaseStorage } from './services/supabase-connection-backup.js';
+import { RealSupabaseStorage } from './services/real-supabase.js';
 import { DatabaseStorage } from './services/database.js';
 
 let storage: IStorage;
@@ -100,16 +101,20 @@ let storage: IStorage;
 // Priority: SUPABASE_DATABASE_URL > DATABASE_URL 
 const supabaseUrl = process.env.SUPABASE_DATABASE_URL;
 const databaseUrl = process.env.DATABASE_URL;
-const connectionString = supabaseUrl || databaseUrl;
+
+// Check if DATABASE_URL has problematic characters, prefer SUPABASE_DATABASE_URL
+let connectionString = supabaseUrl;
+if (!connectionString && databaseUrl && !databaseUrl.includes('@#')) {
+  connectionString = databaseUrl;
+}
 
 if (connectionString) {
   try {
     // Check if this is a Supabase URL (has supabase.com in hostname or explicitly set as SUPABASE_DATABASE_URL)
-    if (supabaseUrl || connectionString.includes('supabase.com') || connectionString.includes('@#')) {
-      console.log('Detected Supabase connection, using specialized handler...');
-      const fallback = new PersistentMemStorage();
-      storage = new ReliableSupabaseStorage(connectionString, fallback);
-      console.log(`Using Supabase database storage${supabaseUrl ? ' (SUPABASE_DATABASE_URL)' : ' (DATABASE_URL)'}`);
+    if (supabaseUrl || connectionString.includes('supabase.com')) {
+      console.log('🔗 Using REAL Supabase connection that writes to database...');
+      storage = new RealSupabaseStorage(connectionString);
+      console.log(`✅ Real Supabase database storage${supabaseUrl ? ' (SUPABASE_DATABASE_URL)' : ' (DATABASE_URL)'}`);
     } else {
       // Standard PostgreSQL/Neon connection
       console.log('Using standard PostgreSQL connection...');
