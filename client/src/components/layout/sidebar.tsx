@@ -1,8 +1,6 @@
 import { useWorkflow } from "@/hooks/use-workflow";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Lightbulb, BookOpen, Clock, CheckCircle } from "lucide-react";
-import { WORKFLOW_STEPS } from "@/lib/types";
-import { ProgressStepper } from "@/components/workflow/progress-stepper";
+import { Lightbulb, BookOpen, Clock } from "lucide-react";
 
 export function Sidebar() {
   const { completedSteps, currentStep } = useWorkflow();
@@ -11,8 +9,17 @@ export function Sidebar() {
 
   return (
     <div className="space-y-6">
-      {/* Progress Stepper */}
-      <ProgressStepper />
+      {/* Pro Tip */}
+      {currentStep === 1 && (
+        <Card className="bg-blue-50 border-blue-200">
+          <CardContent className="p-4">
+            <h3 className="text-sm font-semibold text-blue-900 mb-2">Pro Tip</h3>
+            <p className="text-sm text-blue-800">
+              Think about problems you've personally experienced - these often make the best product ideas.
+            </p>
+          </CardContent>
+        </Card>
+      )}
       
       {/* Progress Card */}
       <Card>
@@ -41,26 +48,18 @@ export function Sidebar() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center">
-            <Lightbulb className="h-5 w-5 text-accent-600 mr-2" />
+            <Lightbulb className="h-5 w-5 text-amber-500 mr-2" />
             Helpful Tips
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {currentStep === 1 && (
-            <>
-              <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-                <h4 className="text-sm font-medium text-amber-900">Problem Definition</h4>
-                <p className="text-sm text-amber-700 mt-1">
-                  Be specific about who experiences the problem and in what context. Avoid generalizations.
-                </p>
-              </div>
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-3">
-                <h4 className="text-sm font-medium text-blue-900">Pro Tip</h4>
-                <p className="text-sm text-blue-700 mt-1">
-                  Think about problems you've personally experienced - these often make the best product ideas.
-                </p>
-              </div>
-            </>
+            <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
+              <h4 className="text-sm font-medium text-amber-900">Problem Discovery</h4>
+              <p className="text-sm text-amber-800 mt-1">
+                Describe the specific problem you want to solve. AI will analyze and refine your statement with clarifying questions.
+              </p>
+            </div>
           )}
           
           {currentStep === 2 && (
@@ -87,38 +86,29 @@ export function Sidebar() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center">
-            <BookOpen className="h-5 w-5 text-secondary-600 mr-2" />
+            <BookOpen className="h-5 w-5 text-green-600 mr-2" />
             Resources
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-3">
-          <a 
-            href="#" 
-            className="block p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-          >
+          <div className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
             <h4 className="text-sm font-medium text-gray-900">Problem Validation Guide</h4>
             <p className="text-xs text-gray-600 mt-1">
               Learn how to validate if your problem is worth solving
             </p>
-          </a>
-          <a 
-            href="#" 
-            className="block p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-          >
+          </div>
+          <div className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
             <h4 className="text-sm font-medium text-gray-900">Customer Interview Template</h4>
             <p className="text-xs text-gray-600 mt-1">
               Questions to ask potential customers about their problems
             </p>
-          </a>
-          <a 
-            href="#" 
-            className="block p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-          >
+          </div>
+          <div className="p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors cursor-pointer">
             <h4 className="text-sm font-medium text-gray-900">MVP Examples</h4>
             <p className="text-xs text-gray-600 mt-1">
               See how successful products started with simple MVPs
             </p>
-          </a>
+          </div>
         </CardContent>
       </Card>
     </div>

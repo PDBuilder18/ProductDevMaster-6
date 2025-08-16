@@ -1,7 +1,7 @@
 import { useWorkflow } from "@/hooks/use-workflow";
 import { Header } from "@/components/layout/header";
 import { Sidebar } from "@/components/layout/sidebar";
-import { ProgressStepper } from "@/components/workflow/progress-stepper";
+import { WorkflowSidebar } from "../components/layout/workflow-sidebar";
 import { LoadingOverlay } from "@/components/ui/loading-overlay";
 import { HelpCircle, Save } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
@@ -30,8 +30,7 @@ export default function Home() {
   }
 
   const handleSave = () => {
-    // Save current progress
-    updateWorkflowData({ lastSaved: new Date().toISOString() });
+    // Save current progress - Session is auto-saved
     toast({
       title: "Progress saved",
       description: "Your work has been saved successfully.",
@@ -66,17 +65,24 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 font-roboto">
+    <div className="min-h-screen bg-gray-50">
       <Header />
       
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
-          <div className="lg:col-span-1">
-            <Sidebar />
+      <main className="max-w-7xl mx-auto px-6 py-8">
+        <div className="grid grid-cols-12 gap-6">
+          {/* Left Sidebar - Workflow Steps */}
+          <div className="col-span-3">
+            <WorkflowSidebar />
           </div>
           
-          <div className="lg:col-span-3">
+          {/* Main Content */}
+          <div className="col-span-6">
             {renderCurrentStep()}
+          </div>
+          
+          {/* Right Sidebar - Tips & Resources */}
+          <div className="col-span-3">
+            <Sidebar />
           </div>
         </div>
       </main>

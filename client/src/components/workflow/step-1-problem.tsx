@@ -175,27 +175,40 @@ export function Step1Problem() {
     <div className="space-y-6">
       <Card>
         <CardHeader>
-          <div className="flex items-center">
-            <div className="w-10 h-10 rounded-full bg-primary-600 text-white flex items-center justify-center font-medium">
-              1
+          <div className="flex items-center mb-4">
+            <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center font-medium">
+              <span className="text-sm">▶</span>
             </div>
             <div className="ml-4 flex-1">
-              <CardTitle className="text-xl">What problem do you want to solve?</CardTitle>
-              <p className="text-gray-600">Describe the main challenge you want to address</p>
+              <CardTitle className="text-xl font-semibold">Step 1: Problem Discovery</CardTitle>
+              <p className="text-gray-600 text-sm mt-1">AI analyzes and refines your problem statement with clarifying questions</p>
+              <p className="text-xs text-gray-500 mt-1">Estimated time: 3-5 min</p>
+            </div>
+          </div>
+          <div className="mb-4">
+            <div className="w-full bg-gray-200 rounded-full h-2">
+              <div className="bg-blue-600 h-2 rounded-full" style={{width: '10%'}}></div>
+            </div>
+            <div className="flex justify-between text-xs text-gray-500 mt-1">
+              <span>Step 1 of 10</span>
+              <span>10% through workflow</span>
             </div>
           </div>
         </CardHeader>
         <CardContent className="space-y-6">
           <div>
+            <p className="text-sm text-gray-700 mb-4">
+              Start by describing the problem you want to solve. Be specific about who experiences this problem and what impact it has.
+            </p>
             <Textarea
               value={problem}
               onChange={(e) => setProblem(e.target.value)}
-              placeholder="Describe the problem you want to solve. Be specific about who faces this problem and why it matters..."
+              placeholder="e.g., Small restaurants struggle with inventory management, leading to 30% food waste and thousands in lost profits monthly..."
               rows={4}
               className="resize-none"
             />
-            <p className="text-sm text-gray-500 mt-2">
-              Example: "Graduate students working full-time struggle to balance study time with work responsibilities and often miss important deadlines."
+            <p className="text-xs text-gray-500 mt-2">
+              Minimum 10 characters required
             </p>
           </div>
 
@@ -203,10 +216,10 @@ export function Step1Problem() {
             <Button
               onClick={handleAnalyze}
               disabled={problem.trim().length < 10}
-              className="bg-primary-600 hover:bg-primary-700"
+              className="bg-blue-600 hover:bg-blue-700"
             >
-              <Bot className="h-4 w-4 mr-2" />
-              Analyze Problem with AI
+              <MessageCircle className="h-4 w-4 mr-2" />
+              Ask Clarifying Questions
             </Button>
           )}
 
@@ -317,7 +330,7 @@ export function Step1Problem() {
           {!analysis?.refined && !isConversationMode && (
             <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 mt-4">
               <p className="text-sm text-amber-800">
-                <strong>Complete this step:</strong> Use AI to analyze your problem statement before proceeding to market research.
+                <strong>Complete this step:</strong> Answer all 5 clarifying questions and get AI analysis before proceeding to market research.
               </p>
             </div>
           )}
