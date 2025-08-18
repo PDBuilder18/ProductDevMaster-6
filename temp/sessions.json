@@ -1487,5 +1487,25 @@
     },
     "createdAt": "2025-08-09T05:14:18.954Z",
     "updatedAt": "2025-08-09T05:14:59.451Z"
+  },
+  {
+    "id": 31,
+    "sessionId": "Jjxl6HUkmmj3MrwsBjrdZ",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-08-18T23:24:34.510Z",
+    "updatedAt": "2025-08-18T23:24:34.510Z"
+  },
+  {
+    "id": 32,
+    "sessionId": "1JMqMOIreGonhVz9jdc_A",
+    "currentStage": "problem-discovery",
+    "completedStages": [],
+    "conversationHistory": [],
+    "data": {},
+    "createdAt": "2025-08-18T23:24:41.974Z",
+    "updatedAt": "2025-08-18T23:24:41.974Z"
   }
 ]
